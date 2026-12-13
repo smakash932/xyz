@@ -1,0 +1,7 @@
+{
+  "version": "5.1.0",
+  "releasedAt": "2026-12-13",
+  "updateRepo": "smakash932/xyz",
+  "branch": "main",
+  "notes": "Added on-screen Windows folder picker, 1-click free GitHub OTA auto-updater, and Codex/ChatGPT content safety guard."
+}

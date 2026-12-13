@@ -1,0 +1,3591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pinterest Automation PRO — Multi-Account AI Pin Scheduler</title>
+<style>
+/* ─────────────────────────────────────────────
+   Pinterest Automation PRO Theme
+   ───────────────────────────────────────────── */
+:root{
+  color-scheme:dark;
+  --bg:#0a0e17;
+  --bg2:#0f1726;
+  --card:rgba(18,26,42,.75);
+  --card2:rgba(26,38,62,.92);
+  --line:rgba(230,0,35,.18);
+  --line2:rgba(255,255,255,.14);
+  --tx:#f4f7fb;
+  --mu:#96a7be;
+  --dim:#c5d4e6;
+  --p:#e60023;       --pbg:rgba(230,0,35,.14);
+  --p2:#bd081c;      --p2bg:rgba(189,8,28,.2);
+  --ok:#10b981;      --okbg:rgba(16,185,129,.14);
+  --warn:#f59e0b;    --warnbg:rgba(245,158,11,.14);
+  --bad:#ef4444;     --badbg:rgba(239,68,68,.14);
+  --ai:#8b5cf6;      --aibg:rgba(139,92,246,.14);
+  --r:14px;
+  --sh:0 12px 36px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);font-size:15px}
+body{
+  min-height:100vh;color:var(--tx);
+  font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+  line-height:1.55;
+  background:
+    radial-gradient(ellipse 65% 50% at 10% 0%,rgba(230,0,35,.12),transparent 65%),
+    radial-gradient(ellipse 55% 45% at 90% 5%,rgba(139,92,246,.1),transparent 60%),
+    linear-gradient(180deg,#0a0e17,#0e1524 60%,#0a0e17);
+}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+a{color:#ff4d6d;text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:rgba(0,0,0,.25)}
+::-webkit-scrollbar-thumb{background:rgba(230,0,35,.35);border-radius:8px}
+
+.shell{max-width:1380px;margin:0 auto;padding:18px 22px 60px}
+
+/* Top brand */
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-i{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:22px;
+  background:linear-gradient(135deg,var(--p),var(--p2));
+  color:#fff;box-shadow:0 4px 18px rgba(230,0,35,.45);flex:none}
+.brand-t{font-size:1.22rem;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.brand-t span{color:var(--p)}
+.brand-s{font-size:.78rem;color:var(--mu)}
+.top-sp{flex:1}
+.pills{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;
+  font-size:.79rem;font-weight:600;border:1px solid var(--line2);background:rgba(15,23,38,.8);white-space:nowrap}
+.pill.ok{border-color:rgba(16,185,129,.4);color:var(--ok);background:var(--okbg)}
+.pill.bad{border-color:rgba(239,68,68,.4);color:var(--bad);background:var(--badbg)}
+.pill.busy{border-color:rgba(245,158,11,.4);color:var(--warn);background:var(--warnbg)}
+.pill.p{border-color:rgba(230,0,35,.45);color:#ff4d6d;background:var(--pbg)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.dot.live{animation:bl 1.6s ease-in-out infinite}
+@keyframes bl{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* Tabs */
+.tabs{display:flex;gap:5px;overflow-x:auto;padding:6px;margin-bottom:20px;
+  background:rgba(15,23,38,.85);border:1px solid var(--line2);border-radius:14px;scrollbar-width:thin}
+.tab{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border:none;border-radius:10px;
+  background:transparent;color:var(--mu);font-size:.88rem;font-weight:600;white-space:nowrap;
+  transition:background .15s,color .15s}
+.tab:hover{background:rgba(230,0,35,.12);color:var(--dim)}
+.tab.on{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;box-shadow:0 3px 16px rgba(230,0,35,.4)}
+.tab-b{min-width:20px;padding:1px 7px;border-radius:99px;background:rgba(0,0,0,.35);font-size:.73rem;font-weight:700}
+.tab.on .tab-b{background:rgba(255,255,255,.26)}
+
+.panel{display:none;animation:fade .2s ease}
+.panel.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* Cards & primitives */
+.card{background:var(--card);border:1px solid var(--line2);border-radius:var(--r);box-shadow:var(--sh);
+  padding:20px;margin-bottom:18px;backdrop-filter:blur(16px)}
+.card.tight{padding:14px}
+.card-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.card-t{font-size:1.05rem;font-weight:700;display:flex;align-items:center;gap:8px}
+.card-d{font-size:.82rem;color:var(--mu);margin-top:2px;max-width:72ch}
+.kick{font-size:.69rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--p);margin-bottom:3px}
+
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.gauto{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.spread{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.mt{margin-top:14px}
+.mb{margin-bottom:14px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 16px;border-radius:10px;
+  border:1px solid var(--line2);background:rgba(26,38,62,.85);font-size:.86rem;font-weight:600;
+  transition:transform .12s,background .15s,border-color .15s}
+.btn:hover:not(:disabled){background:var(--card2);border-color:var(--p)}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn.sm{padding:6px 12px;font-size:.79rem;border-radius:8px}
+.btn.xs{padding:4px 9px;font-size:.74rem;border-radius:7px}
+.btn.pri{background:linear-gradient(135deg,var(--p),var(--p2));border-color:rgba(255,100,120,.5);color:#fff}
+.btn.pri:hover:not(:disabled){background:linear-gradient(135deg,#ff173d,#d40922)}
+.btn.go{background:linear-gradient(135deg,#059669,#10b981);border-color:rgba(74,222,128,.5);color:#fff;
+  box-shadow:0 0 16px rgba(16,185,129,.35)}
+.btn.go:hover:not(:disabled){background:linear-gradient(135deg,#10b981,#34d399)}
+.btn.ai{background:linear-gradient(135deg,#7c3aed,#c026d3);border-color:rgba(216,180,254,.5);color:#fff}
+.btn.ai:hover:not(:disabled){background:linear-gradient(135deg,#8b4bf5,#d13ae3)}
+.btn.dan{border-color:rgba(239,68,68,.4);color:#ff9fa9;background:var(--badbg)}
+.btn.dan:hover:not(:disabled){background:rgba(150,25,35,.5)}
+.btn.wide{width:100%}
+.btn.big{padding:13px 22px;font-size:.96rem;font-weight:700;border-radius:12px}
+
+label.fl{display:block;font-size:.81rem;font-weight:600;color:var(--dim);margin-bottom:5px}
+.inp,select.inp,textarea.inp{width:100%;padding:10px 13px;border-radius:10px;border:1px solid var(--line2);
+  background:rgba(8,14,24,.8);font-size:.88rem;transition:border-color .15s,background .15s}
+.inp:focus{border-color:var(--p);background:rgba(12,20,34,.9)}
+textarea.inp{resize:vertical;min-height:85px;line-height:1.55}
+.inp::placeholder{color:#7489a2}
+.hint{font-size:.77rem;color:var(--mu);margin-top:5px;line-height:1.5}
+.field{margin-bottom:14px}
+.mono{font-family:Consolas,'SF Mono',monospace;font-size:.83rem}
+.mask{-webkit-text-security:disc}
+.count{text-align:right;font-size:.74rem;color:var(--mu);margin-top:4px}
+
+.sw{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-size:.85rem;font-weight:600;min-height:32px}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw-t{position:relative;width:44px;height:24px;border-radius:99px;flex:none;
+  background:rgba(140,165,192,.3);border:1px solid var(--line2);transition:background .18s}
+.sw-t::after{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;
+  background:#fff;transition:transform .18s;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.sw input:checked + .sw-t{background:linear-gradient(135deg,var(--p),var(--p2));border-color:rgba(230,0,35,.6)}
+.sw input:checked + .sw-t::after{transform:translateX(20px)}
+
+.tag{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:6px;
+  font-size:.74rem;font-weight:700;border:1px solid transparent;white-space:nowrap}
+.tag.ok{color:var(--ok);background:var(--okbg);border-color:rgba(16,185,129,.3)}
+.tag.bad{color:var(--bad);background:var(--badbg);border-color:rgba(239,68,68,.3)}
+.tag.warn{color:var(--warn);background:var(--warnbg);border-color:rgba(245,158,11,.3)}
+.tag.p{color:#ff647c;background:var(--pbg);border-color:rgba(230,0,35,.3)}
+.tag.ai{color:#c4b5fd;background:var(--aibg);border-color:rgba(139,92,246,.3)}
+.tag.mu{color:var(--mu);background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
+
+.stat{background:rgba(12,20,34,.7);border:1px solid var(--line2);border-radius:var(--r);padding:14px 16px}
+.stat-n{font-size:1.75rem;font-weight:800;line-height:1.15;letter-spacing:-.02em}
+.stat-l{font-size:.76rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);margin-top:4px}
+.stat-s{font-size:.74rem;color:var(--mu);margin-top:2px}
+
+.note{padding:12px 16px;border-radius:10px;font-size:.83rem;line-height:1.55;border:1px solid var(--line2);background:rgba(12,20,34,.6)}
+.note.info{border-color:rgba(230,0,35,.3);background:rgba(230,0,35,.07)}
+.note.warn{border-color:rgba(245,158,11,.35);background:var(--warnbg)}
+
+/* Terminal & Log */
+.term{background:#060a12;border:1px solid var(--line2);border-radius:10px;padding:12px;max-height:280px;overflow-y:auto}
+.log{font-family:Consolas,'SF Mono',monospace;font-size:.8rem;line-height:1.6}
+.log-e{display:flex;gap:10px;margin-bottom:2px}
+.log-t{color:#627284;flex:none}
+.log-m{color:var(--dim);word-break:break-all}
+.log-e.warn .log-m{color:var(--warn)}
+.log-e.error .log-m{color:var(--bad)}
+.log-e.success .log-m{color:var(--ok)}
+
+/* Now bar */
+.now{background:rgba(14,24,40,.8);border:1px solid var(--line2);border-radius:10px;padding:12px 16px}
+.now-l{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:var(--p)}
+.now-t{font-size:.95rem;font-weight:700;margin-top:2px}
+.now-s{font-size:.78rem;color:var(--mu);margin-top:3px;display:flex;gap:8px;align-items:center}
+
+/* Steps */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px}
+.step{padding:8px 10px;border-radius:8px;background:rgba(10,18,30,.6);border:1px solid var(--line2);
+  font-size:.74rem;font-weight:600;color:var(--mu);text-align:center;transition:all .15s}
+.step.act{border-color:var(--p);color:#fff;background:rgba(230,0,35,.2);box-shadow:0 0 12px rgba(230,0,35,.3)}
+.step.done{border-color:rgba(16,185,129,.4);color:var(--ok);background:rgba(16,185,129,.12)}
+
+/* Account cards */
+.acct{background:rgba(12,20,34,.7);border:1px solid var(--line2);border-radius:12px;padding:15px;margin-bottom:12px}
+.acct-h{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.acct-id{display:flex;align-items:center;gap:12px;min-width:0}
+.av{width:46px;height:46px;border-radius:50%;position:relative;display:grid;place-items:center;
+  background:linear-gradient(135deg,#1e293b,#0f172a);border:2px solid rgba(255,255,255,.14);
+  box-shadow:0 3px 10px rgba(0,0,0,.35);flex:none;overflow:hidden}
+.av-img{width:100%;height:100%;object-fit:cover;display:block}
+.av-fallback{width:100%;height:100%;display:grid;place-items:center;font-size:18px;font-weight:800;
+  color:#f1f5f9;background:linear-gradient(135deg,#334155,#1e293b)}
+.acct-n{font-size:.95rem;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.acct-title{color:#ffffff;font-weight:700;font-size:.98rem}
+.acct-handle{color:var(--mu);font-size:.84rem;font-weight:500}
+.acct-m{font-size:.79rem;color:var(--mu);margin-top:2px}
+
+/* Tables */
+.tbl{width:100%;border-collapse:collapse;font-size:.83rem}
+.tbl th{text-align:left;padding:10px 12px;color:var(--mu);font-weight:700;font-size:.74rem;text-transform:uppercase;
+  letter-spacing:.06em;border-bottom:1px solid var(--line2)}
+.tbl td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:middle}
+.tbl tr:hover td{background:rgba(255,255,255,.02)}
+.scroll-x{overflow-x:auto}
+
+.thumb{width:44px;height:44px;border-radius:8px;object-fit:cover;background:rgba(0,0,0,.3);border:1px solid var(--line2);display:block}
+.thumb-ph{display:grid;place-items:center;font-size:20px;color:var(--mu)}
+.fname{font-weight:600;color:var(--tx);max-width:280px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fpath{font-size:.75rem;color:var(--mu);max-width:280px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Modals */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);z-index:99;
+  display:none;place-items:center;padding:16px;overflow-y:auto}
+.modal-bg.on{display:grid}
+.modal{background:var(--bg2);border:1px solid var(--line2);border-radius:16px;box-shadow:var(--sh);
+  padding:24px;width:100%;max-width:620px;max-height:90vh;overflow-y:auto}
+.modal-t{font-size:1.15rem;font-weight:700;margin-bottom:16px}
+.modal-a{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+
+/* Toasts */
+.toast-w{position:fixed;bottom:20px;right:20px;z-index:999;display:flex;flex-direction:column;gap:8px}
+.toast{padding:10px 16px;border-radius:10px;font-size:.84rem;font-weight:600;border:1px solid var(--line2);
+  background:rgba(14,24,40,.95);box-shadow:var(--sh);animation:tIn .2s ease;max-width:380px}
+.toast.ok,.toast.success{border-color:rgba(16,185,129,.5);color:var(--ok)}
+.toast.bad,.toast.error,.toast.err{border-color:rgba(239,68,68,.5);color:var(--bad)}
+.toast.warn{border-color:rgba(245,158,11,.5);color:#fbbf24}
+.toast.info{border-color:rgba(230,0,35,.4);color:var(--tx)}
+@keyframes tIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* Filter chips */
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.fchip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;
+  font-size:.78rem;font-weight:600;border:1px solid var(--line2);background:transparent;color:var(--mu)}
+.fchip.on{background:var(--pbg);border-color:var(--p);color:#fff}
+.fchip-c{padding:1px 6px;border-radius:99px;background:rgba(255,255,255,.1);font-size:.71rem}
+.fchip.on .fchip-c{background:var(--p);color:#fff}
+
+.empty{padding:40px 20px;text-align:center;color:var(--mu);font-size:.88rem}
+.empty-i{font-size:38px;display:block;margin-bottom:10px;opacity:.8}
+.empty-t{font-size:1.05rem;font-weight:700;color:var(--dim);margin-bottom:4px}
+.bcard{background:rgba(12,20,34,.7);border:1px solid var(--line2);border-radius:10px;padding:12px}
+.chart{display:flex;align-items:flex-end;gap:4px;height:120px;padding-top:10px}
+.cbar{flex:1;background:linear-gradient(180deg,var(--p),rgba(230,0,35,.3));border-radius:4px 4px 0 0;min-height:3px}
+
+/* ─────────────────────────────────────────────
+   Live Automation Status & Countdown Hero Styles
+   ───────────────────────────────────────────── */
+.live-hero {
+  border-radius: var(--r);
+  box-shadow: var(--sh);
+  padding: 22px 24px;
+  margin-bottom: 20px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color .3s, background .3s, box-shadow .3s;
+}
+.live-hero.idle {
+  background: linear-gradient(135deg, rgba(16,185,129,0.08) 0%, rgba(15,23,38,0.95) 55%, rgba(139,92,246,0.07) 100%);
+  border: 1px solid rgba(16,185,129,0.38);
+  box-shadow: 0 8px 32px rgba(16,185,129,0.09);
+}
+.live-hero.running {
+  background: linear-gradient(135deg, rgba(230,0,35,0.14) 0%, rgba(15,23,38,0.96) 55%, rgba(245,158,11,0.12) 100%);
+  border: 1px solid rgba(245,158,11,0.65);
+  box-shadow: 0 0 35px rgba(245,158,11,0.25);
+}
+.live-hero.paused {
+  background: rgba(15,23,38,0.9);
+  border: 1px solid var(--line2);
+}
+.live-hero-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.live-hero-info {
+  flex: 1;
+  min-width: 290px;
+}
+.live-hero-badge-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  border-radius: 99px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: all .2s;
+}
+.live-pill.idle {
+  background: rgba(16,185,129,0.18);
+  border: 1px solid rgba(16,185,129,0.45);
+  color: #10b981;
+}
+.live-pill.running {
+  background: rgba(245,158,11,0.2);
+  border: 1px solid rgba(245,158,11,0.6);
+  color: #f59e0b;
+}
+.live-pill.paused {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--line2);
+  color: var(--mu);
+}
+.live-tag {
+  font-size: 0.78rem;
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--line2);
+  color: var(--dim);
+  font-weight: 600;
+}
+.live-hero-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #fff;
+  margin-bottom: 8px;
+  line-height: 1.3;
+}
+.live-hero-meta {
+  font-size: 0.85rem;
+  color: var(--mu);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.live-hero-meta .sep {
+  opacity: 0.35;
+}
+.live-hero-timer-box {
+  background: rgba(0,0,0,0.45);
+  padding: 16px 24px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.09);
+  min-width: 270px;
+  text-align: right;
+  backdrop-filter: blur(8px);
+}
+.live-timer-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mu);
+  margin-bottom: 5px;
+}
+.live-timer-digits {
+  font-family: 'Courier New', 'Consolas', monospace;
+  font-size: 2.2rem;
+  font-weight: 900;
+  letter-spacing: 1px;
+  line-height: 1.1;
+  color: #10b981;
+  text-shadow: 0 0 16px rgba(16,185,129,0.35);
+}
+.live-hero.running .live-timer-digits {
+  color: #f59e0b;
+  text-shadow: 0 0 16px rgba(245,158,11,0.4);
+}
+.live-hero.paused .live-timer-digits {
+  color: var(--mu);
+  text-shadow: none;
+}
+.live-timer-sub {
+  font-size: 0.75rem;
+  color: var(--dim);
+  margin-top: 5px;
+}
+.live-hero-progress {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+}
+.live-progress-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: var(--dim);
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.live-progress-track {
+  width: 100%;
+  height: 8px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.live-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--p), #f59e0b, #10b981);
+  border-radius: 99px;
+  transition: width 0.4s ease;
+}
+.live-progress-foot {
+  font-size: 0.77rem;
+  color: var(--mu);
+  margin-top: 6px;
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+<!-- Header -->
+<div class="top">
+  <div class="brand">
+    <div class="brand-i">📌</div>
+    <div>
+      <div class="brand-t">Pinterest Automation <span>PRO</span> <span class="tag ok" id="appVerBadge" style="font-size:.7rem;vertical-align:middle;margin-left:4px">v5.1.0</span></div>
+      <div class="brand-s">Dedicated Multi-Account AI Pin Scheduler &amp; SEO Suite</div>
+    </div>
+  </div>
+  <div class="top-sp"></div>
+  <button class="btn sm go" id="topUpdateBtn" onclick="installAppUpdate()" style="display:none;margin-right:8px;font-weight:800;box-shadow:0 0 14px rgba(16,185,129,.45)" title="Install latest bugfix update without touching your accounts or queue">⬆️ Update Ready!</button>
+  <button class="btn sm" id="topPinSpeedBtn" onclick="togglePrePostWarmup()" style="margin-right:8px;font-weight:600;display:inline-flex;align-items:center;gap:6px;" title="Toggle between Fast Direct Pinning (goes straight to Pin Builder) and Pre-Post Feed Warm-Up">⚡ Mode: Fast Direct Pin</button>
+  <button class="btn sm" id="topBrowserModeBtn" onclick="toggleBrowserVisibility()" style="margin-right:8px;font-weight:600;display:inline-flex;align-items:center;gap:6px;" title="Toggle between Visible Browser (Watch on screen) and Headless (Silent background runs)">👁️ Browser: Visible</button>
+  <button class="btn sm dan" id="topCloseAllBtn" onclick="closeAllBrowsers()" style="margin-right:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px;" title="Instantly close all open browser windows (or close any browser directly with its X button)">🛑 Close All Browsers</button>
+  <div class="pills" id="topPills"><span class="pill busy"><span class="dot live"></span>Connecting…</span></div>
+</div>
+
+<!-- Active Browsers Live Banner -->
+<div class="note dan mb" id="browsersBanner" style="display:none;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.4)">
+  <div class="spread">
+    <span style="font-weight:600;display:inline-flex;align-items:center;gap:8px">
+      <span class="dot live"></span> <strong>Active Browsers:</strong>&nbsp;<span id="browsersCountText">0</span>&nbsp;browser window(s) open. <em>(Close any window directly with its [X] button or click Close All — sessions auto-save!)</em>
+    </span>
+    <button class="btn dan sm" onclick="closeAllBrowsers()" style="font-weight:700">🛑 Close All Browsers Now</button>
+  </div>
+</div>
+
+<!-- Login Banner -->
+<div class="note warn mb" id="loginBanner" style="display:none">
+  <div class="spread">
+    <span id="loginBannerText">A Pinterest browser window is open. Please log in — it closes automatically once verified.</span>
+    <button class="btn dan sm" onclick="stopRun()">Cancel</button>
+  </div>
+</div>
+
+<!-- Tabs -->
+<nav class="tabs" role="tablist">
+  <button class="tab on" role="tab" data-tab="home" onclick="showTab('home')">📊 Dashboard</button>
+  <button class="tab" role="tab" data-tab="accounts" onclick="showTab('accounts')">👤 Accounts <span class="tab-b" id="tbAcc">0</span></button>
+  <button class="tab" role="tab" data-tab="queue" onclick="showTab('queue')">📁 Queue <span class="tab-b" id="tbQueue">0</span></button>
+  <button class="tab" role="tab" data-tab="boards" onclick="showTab('boards')">📌 Boards</button>
+  <button class="tab" role="tab" data-tab="schedule" onclick="showTab('schedule')">⏰ Schedule</button>
+  <button class="tab" role="tab" data-tab="ai" onclick="showTab('ai')">🧠 AI &amp; Keywords</button>
+  <button class="tab" role="tab" data-tab="history" onclick="showTab('history')">📜 History</button>
+  <button class="tab" role="tab" data-tab="settings" onclick="showTab('settings')">⚙️ Settings</button>
+</nav>
+
+<!-- ══════════════ DASHBOARD ══════════════ -->
+<section class="panel on" id="p-home">
+
+  <!-- Live System Status & Countdown Hero -->
+  <div class="card live-hero idle" id="liveHeroCard">
+    <div class="live-hero-main">
+      <div class="live-hero-info">
+        <div class="live-hero-badge-row">
+          <span class="live-pill idle" id="heroStatusPill">
+            <span class="dot live"></span>
+            <span id="heroStatusBadge">SYSTEM IDLE • ARMED FOR NEXT ROUND</span>
+          </span>
+          <span class="live-tag" id="heroPhaseTag">Armed &amp; Monitoring</span>
+        </div>
+        <h2 class="live-hero-title" id="heroTitle">Tool is healthy, awake &amp; waiting for next scheduled round</h2>
+        <div class="live-hero-meta" id="heroMeta">
+          <span><strong style="color:var(--tx)">Next Round:</strong> <span id="heroNextDhaka">-</span></span>
+          <span class="sep">•</span>
+          <span><strong style="color:var(--tx)">Schedule:</strong> <span id="heroScheduleTimes">—</span></span>
+          <span class="sep">•</span>
+          <span><strong style="color:var(--tx)">Armed Accounts:</strong> <span id="heroArmedCount">0/0</span> Active</span>
+          <span class="sep">•</span>
+          <span><strong style="color:var(--tx)">Comments:</strong> <span style="color:#10b981">OFF (Safe Mode)</span></span>
+        </div>
+      </div>
+
+      <div class="live-hero-timer-box" id="heroTimerBox">
+        <div class="live-timer-label" id="heroTimerLabel">⏱️ NEXT ROUND STARTS IN</div>
+        <div class="live-timer-digits" id="heroTimerDigits">00h 00m 00s</div>
+        <div class="live-timer-sub" id="heroTimerSub">Live second-by-second countdown</div>
+      </div>
+    </div>
+
+    <!-- Live Running Progress Details (Visible only when running) -->
+    <div class="live-hero-progress" id="heroRunningDetails" style="display:none">
+      <div class="live-progress-head">
+        <span id="heroCurrentStepText">Current Step: Pre-Post Warm-Up</span>
+        <span id="heroCurrentItemText" style="color:var(--p)">Item 1 of 6</span>
+      </div>
+      <div class="live-progress-track">
+        <div class="live-progress-bar" id="heroProgressBar" style="width:0%"></div>
+      </div>
+      <div class="live-progress-foot" id="heroCurrentAccountFoot">
+        Account: #1 @creator_account • File: small-bedroom-ideas.jpg
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g4 mb">
+    <div class="stat"><div class="stat-n" style="color:#ff647c" id="stQueue">—</div><div class="stat-l">In Pinterest Queue</div><div class="stat-s" id="stQueueSub">—</div></div>
+    <div class="stat"><div class="stat-n" style="color:var(--ok)" id="stToday">—</div><div class="stat-l">Pins Posted Today</div><div class="stat-s" id="stTodaySub">—</div></div>
+    <div class="stat"><div class="stat-n" style="color:var(--p)" id="stAcc">—</div><div class="stat-l">Live Accounts</div><div class="stat-s" id="stAccSub">—</div></div>
+    <div class="stat"><div class="stat-n" style="color:var(--ai)" id="stNext">—</div><div class="stat-l">Next Round</div><div class="stat-s" id="stNextSub">—</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-h">
+      <div>
+        <div class="kick">Execution</div>
+        <div class="card-t">🚀 Run Pin Automation</div>
+        <div class="card-d">Post a single round across accounts, process the full queue, or run a safe test that publishes nothing.</div>
+      </div>
+      <span class="pill busy" id="opPill" style="display:none"><span class="dot live"></span><span id="opText">Running…</span></span>
+    </div>
+    <div class="row">
+      <button class="btn go big" id="btnRound" onclick="runQueue(false,'round')">🚀 Post 1 Round</button>
+      <button class="btn pri big" id="btnAll" onclick="runQueue(false,'all')">⚡ Post Entire Queue</button>
+      <button class="btn big" id="btnTest" onclick="runQueue(true,'round')">🧪 Safe Test Run</button>
+      <button class="btn dan big" id="btnStop" onclick="stopRun()" disabled>⏹ Stop</button>
+      <button class="btn dan big" id="btnCloseAll" onclick="closeAllBrowsers()" title="Instantly close all open browser windows (Warmup, Audit, Login) and cleanly save sessions">🛑 Close All Browsers</button>
+    </div>
+    <div class="note info mt" id="runHint">One round = each active account posts 1 pin. "Post Entire Queue" runs continuously with human delays until queues are cleared.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-h">
+      <div><div class="kick">Live Activity</div><div class="card-t">Monitor &amp; Progress</div></div>
+      <div class="row">
+        <span class="pill ok" id="livePill" style="display:none"><span class="dot live"></span>Working</span>
+        <span class="pill" id="idlePill">Idle</span>
+        <button class="btn xs" onclick="saveLog()">⬇ Save log</button>
+        <button class="btn xs" onclick="clearLog()">Clear</button>
+      </div>
+    </div>
+    <div class="now mb" id="nowBox">
+      <div class="now-l">Current Step</div>
+      <div class="now-t" id="nowTitle">Waiting for a run to start…</div>
+      <div class="now-s"><span>Step timer <b style="color:var(--p)" id="nowTimer">00:00</b></span><span style="opacity:.4">·</span><span id="nowExtra">System idle</span></div>
+    </div>
+    <div class="steps mb" id="stepGrid"></div>
+    <div class="term"><div class="log" id="logArea" role="log" aria-live="polite"></div></div>
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <div class="card-h"><div><div class="kick">Volume</div><div class="card-t">Last 30 Days Activity</div></div><span class="tag mu" id="chartLbl">—</span></div>
+      <div class="chart" id="chart"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div><div class="kick">Progress</div><div class="card-t">Today's Pins by Account</div></div></div>
+      <div id="progList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ ACCOUNTS ══════════════ -->
+<section class="panel" id="p-accounts">
+  <div class="card">
+    <div class="card-h">
+      <div>
+        <div class="kick">Pinterest Profiles</div>
+        <div class="card-t">👤 Multi-Account Management</div>
+        <div class="card-d">Manage all connected Pinterest accounts. Log in once per account — sessions are saved securely and reused automatically.</div>
+      </div>
+      <div class="row" style="flex-wrap:wrap;align-items:center;gap:8px">
+        <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.06);padding:3px 8px;border-radius:8px;border:1px solid var(--line2)">
+          <span style="font-size:0.78rem;font-weight:600;color:var(--dim)">⏱ Warm-Up:</span>
+          <input class="inp" type="number" id="accWarmupMins" min="1" max="180" value="5" style="width:52px;padding:3px 6px;text-align:center;font-weight:700" title="Warm-up duration in minutes (type any custom minutes)" oninput="setQuickWarmup(this.value,false)" onchange="setQuickWarmup(this.value,true)">
+          <span style="font-size:0.75rem;color:var(--dim)">min</span>
+          <div style="display:inline-flex;gap:3px" id="warmupPillsAcc">
+            <button class="btn xs" type="button" data-min="1" onclick="setQuickWarmup(1)">1m</button>
+            <button class="btn xs" type="button" data-min="3" onclick="setQuickWarmup(3)">3m</button>
+            <button class="btn xs" type="button" data-min="5" onclick="setQuickWarmup(5)">5m</button>
+            <button class="btn xs" type="button" data-min="10" onclick="setQuickWarmup(10)">10m</button>
+            <button class="btn xs" type="button" data-min="15" onclick="setQuickWarmup(15)">15m</button>
+            <button class="btn xs" type="button" data-min="30" onclick="setQuickWarmup(30)">30m</button>
+            <button class="btn xs" type="button" data-min="60" onclick="setQuickWarmup(60)">60m</button>
+          </div>
+        </div>
+        <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.06);padding:3px 8px;border-radius:8px;border:1px solid var(--line2)">
+          <span style="font-size:0.78rem;font-weight:600;color:var(--dim)">🖥️ Screen:</span>
+          <select class="inp" id="accWarmupScreen" style="padding:3px 8px;font-size:0.78rem;font-weight:600;max-width:200px" onchange="if($('warmupDisplayScreen'))$('warmupDisplayScreen').value=this.value;saveSchedule()" title="Choose which display to tile the 6 browser windows on">
+            <option value="auto">Auto (Smart Fit Best Monitor)</option>
+          </select>
+        </div>
+        <button class="btn sm" onclick="refresh()">🔄 Refresh</button>
+        <button class="btn sm" id="btnRecoverSessions" onclick="recoverSessions()" title="Re-verify all saved Pinterest sessions on disk and auto-recover any restored accounts">🩺 Check Sessions</button>
+        <button class="btn sm" id="btnRefreshProfiles" onclick="refreshProfiles()" title="Fetch latest avatars and display names for all accounts from Pinterest">🔄 Refresh Profiles</button>
+        <button class="btn sm pri" onclick="warmupAllAccounts()" title="Launch all accounts simultaneously in separate tiled windows to warm up in parallel (like Facebook Automation)">🔥 Parallel Warm Up All Accounts</button>
+        <button class="btn sm dan" onclick="closeAllBrowsers()" id="btnAccCloseAll" title="Instantly close all open browser windows (Warmup, Audit, Login) and cleanly save sessions">🛑 Close All Browsers</button>
+      </div>
+    </div>
+    <div class="note info mb">
+      <div class="spread">
+        <div>💡 <b>Manual Profile Audit:</b> Click <b>"🌐 Audit / Open"</b> on any account card to launch a real, logged-in browser window for that specific Pinterest profile. You can freely inspect boards, pins, analytics, or edit profile settings. Window stays open until you close it.</div>
+      </div>
+    </div>
+    <div class="grid g2" id="accGrid"></div>
+  </div>
+</section>
+
+<!-- ══════════════ QUEUE ══════════════ -->
+<section class="panel" id="p-queue">
+  <div class="card">
+    <div class="card-h">
+      <div>
+        <div class="kick">Content Queue</div>
+        <div class="card-t">📁 Pinterest Pins Waiting to Post</div>
+        <div class="card-d">Drop images or videos into any account's upload folder. Use AI to write high-CTR SEO captions or instant-pin right away.</div>
+      </div>
+      <div class="row">
+        <button class="btn sm" id="queueBrowserModeBtn" onclick="toggleBrowserVisibility()" title="Toggle between Visible Browser (Watch on screen) and Headless (Silent background runs)">👁️ Browser: Visible</button>
+        <button class="btn ai sm" onclick="autoFill('ai')">✨ AI Write All Captions</button>
+        <button class="btn sm" onclick="autoFill('filename')">📄 Use File Names</button>
+        <button class="btn sm" onclick="createMissingFolders()">📁 Create Missing Board Folders</button>
+        <button class="btn sm" onclick="showTab('settings');pickRootFolder()">📁 Select Queue Folder…</button>
+        <button class="btn sm" onclick="openFolder()">📂 Open Content Folder</button>
+        <button class="btn sm" onclick="refresh()">🔄 Refresh</button>
+      </div>
+    </div>
+    <div class="filters mb" id="qFilters"></div>
+    <div id="qList"><div class="empty">Loading queue…</div></div>
+  </div>
+</section>
+
+<!-- ══════════════ BOARDS ══════════════ -->
+<section class="panel" id="p-boards">
+  <div class="card">
+    <div class="card-h">
+      <div>
+        <div class="kick">Board Intelligence</div>
+        <div class="card-t">📌 Pinterest Boards &amp; Auto-Sync</div>
+        <div class="card-d">Sync live boards directly from your Pinterest profile so pins always find their target destination.</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn sm" onclick="createMissingFolders()">📁 Create Missing Board Folders</button>
+        <button class="btn pri sm" id="btnSyncAll" onclick="syncBoards(null)">🔄 Sync All Boards</button>
+      </div>
+    </div>
+
+    <div class="note info mb">
+      <div class="spread">
+        <div><b>Board Strategy:</b> Controls how boards are picked when a pin has no explicit board assigned.</div>
+        <div class="row">
+          <label class="sw"><input type="checkbox" id="autoCreateBoards" onchange="saveBoardSettings()"><span class="sw-t"></span>
+            <span>Auto-create missing boards</span></label>
+          <select class="inp" id="boardStrategy" style="width:auto" onchange="saveBoardSettings()">
+            <option value="rotate">Rotate through boards in turn</option>
+            <option value="ai">AI picks the best matching board</option>
+            <option value="first">Always use the first board</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div id="boardsContainer"></div>
+  </div>
+</section>
+
+<!-- ══════════════ SCHEDULE ══════════════ -->
+<section class="panel" id="p-schedule">
+  <div class="card">
+    <div class="card-h">
+      <div>
+        <div class="kick">Anti-Ban Pacing</div>
+        <div class="card-t">⏰ Schedule &amp; Human Delay Settings</div>
+        <div class="card-d">Configure post times, daily account caps, and human-like randomized delays to ensure safe posting.</div>
+      </div>
+      <button class="btn pri sm" onclick="saveSchedule(true)">💾 Save Schedule</button>
+    </div>
+
+    <div class="grid g2">
+      <div>
+        <div class="field">
+          <label class="sw"><input type="checkbox" id="autoStart" onchange="saveSchedule()"><span class="sw-t"></span>
+            <span>Enable Automated Daily Posting Rounds</span></label>
+        </div>
+        <div class="field">
+          <label class="fl">Daily Posting Times (Asia/Dhaka)</label>
+          <div class="row mb" id="timeGrid"></div>
+          <div class="row">
+            <button class="btn xs" onclick="addTime()">+ Add time</button>
+            <button class="btn xs" onclick="spreadTimes()">Auto-spread evenly</button>
+          </div>
+          <div class="hint" style="margin-top:8px;font-size:0.75rem;line-height:1.4;background:rgba(255,255,255,0.03);padding:6px 10px;border-radius:6px;border:1px solid var(--line2)">
+            <strong style="color:var(--tx)">US Eastern Time (EST / Nov onwards, Dhaka = ET + 11h):</strong><br>
+            • 19:30 Dhaka = 08:30 AM EST (US Morning Peak)<br>
+            • 23:00 Dhaka = 12:00 PM EST (US Lunch Peak)<br>
+            • 03:00 Dhaka = 04:00 PM EST (US Evening Peak)
+          </div>
+        </div>
+        <div class="grid g2">
+          <div class="field">
+            <label class="fl" for="dailyCap">Daily Cap (Pins / Account)</label>
+            <input class="inp" type="number" id="dailyCap" min="1" max="50" value="10">
+          </div>
+          <div class="field">
+            <label class="fl" for="postsPerAcc">Pins per Account / Round</label>
+            <input class="inp" type="number" id="postsPerAcc" min="1" max="10" value="1">
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="grid g2">
+          <div class="field">
+            <label class="fl" for="minGap">Min Human Gap (minutes)</label>
+            <input class="inp" type="number" id="minGap" min="1" value="12">
+          </div>
+          <div class="field">
+            <label class="fl" for="maxGap">Max Human Gap (minutes)</label>
+            <input class="inp" type="number" id="maxGap" min="1" value="18">
+          </div>
+        </div>
+        <div class="grid g2">
+          <div class="field">
+            <label class="fl" for="clickMin">Min Click Delay (sec)</label>
+            <input class="inp" type="number" id="clickMin" min="0" value="4">
+          </div>
+          <div class="field">
+            <label class="fl" for="clickMax">Max Click Delay (sec)</label>
+            <input class="inp" type="number" id="clickMax" min="0" value="6">
+          </div>
+        </div>
+        <div class="field">
+          <label class="fl" for="hardStop">Hard Stop Cutoff Time</label>
+          <input class="inp" type="text" id="hardStop" placeholder="09:30">
+          <div class="hint">Stops any overnight run before this morning time (Asia/Dhaka).</div>
+        </div>
+        <div class="field">
+          <label class="fl" for="gapAfterPostSchedule">Wait Time Between Accounts (Post Gap)</label>
+          <div class="row" style="gap:8px">
+            <input class="inp" type="number" id="gapAfterPostSchedule" min="0" max="60" value="2" style="width:75px;padding:4px 8px;text-align:center" oninput="setQuickGap(this.value,false)" onchange="setQuickGap(this.value,true)">
+            <span style="font-weight:600;color:var(--tx)">minutes</span>
+          </div>
+          <div class="hint">How long the runner pauses after one account finishes posting before starting the next account.</div>
+          <div class="row" style="margin-top:6px;gap:6px" id="gapPills1">
+            <button class="btn xs" type="button" data-min="1" onclick="setQuickGap(1)">1m</button>
+            <button class="btn xs" type="button" data-min="2" onclick="setQuickGap(2)">2m (Standard)</button>
+            <button class="btn xs" type="button" data-min="3" onclick="setQuickGap(3)">3m</button>
+            <button class="btn xs" type="button" data-min="5" onclick="setQuickGap(5)">5m (Safe)</button>
+            <button class="btn xs" type="button" data-min="10" onclick="setQuickGap(10)">10m (High Stealth)</button>
+          </div>
+        </div>
+        <div class="bcard mb">
+          <div class="spread">
+            <div><strong>Visible Browser Window</strong><div class="hint">Watch the Playwright browser work live. Turn off for silent background runs.</div></div>
+            <label class="sw"><input type="checkbox" id="visibleBrowser"><span class="sw-t"></span></label>
+          </div>
+        </div>
+        <div class="bcard">
+          <div class="spread">
+            <div><strong>Live Real Posting</strong><div class="hint">When ON, pins are published to Pinterest. When OFF, acts as a safe simulation.</div></div>
+            <label class="sw"><input type="checkbox" id="realPosting"><span class="sw-t"></span></label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 🛡️ PRO Anti-Bot & Account Warm-Up Suite -->
+    <div class="card mt" style="border-color:rgba(245,158,11,.35);background:rgba(245,158,11,.05);padding:18px">
+      <div class="card-h">
+        <div>
+          <div class="kick" style="color:#f59e0b">Anti-Spam &amp; Stealth Shield</div>
+          <div class="card-t">🛡️ PRO Anti-Bot &amp; Account Warm-Up Suite</div>
+          <div class="card-d">Simulate genuine human browsing, keystroke dynamics, and safe account ramp-up so your accounts never trigger Pinterest spam filters.</div>
+        </div>
+        <div class="row">
+          <button class="btn sm pri" onclick="warmupAllAccounts()">🔥 Warm Up All Accounts Now</button>
+          <button class="btn sm dan" onclick="closeAllBrowsers()">🛑 Close All Browsers</button>
+        </div>
+      </div>
+
+      <div class="grid g2">
+        <div class="bcard mb">
+          <div class="spread">
+            <div>
+              <strong>🔥 Account Warm-Up Mode (Safe Growth Ramp)</strong>
+              <div class="hint">Gradually increases daily pin caps for newer accounts (Days 1–3: 2 pins/day, Days 4–7: 4 pins/day, Days 8–14: 6 pins/day). Prevents sudden spam flags.</div>
+            </div>
+            <label class="sw"><input type="checkbox" id="warmupMode" onchange="saveSchedule()"><span class="sw-t"></span></label>
+          </div>
+        </div>
+
+        <div class="bcard mb">
+          <div class="spread">
+            <div>
+              <strong>🌐 Pre-Post Feed Browsing Simulation</strong>
+              <div class="hint">Before creating each pin, browses and scrolls the Pinterest home feed naturally for 20–40s like an authentic user sitting at their computer.</div>
+            </div>
+            <label class="sw"><input type="checkbox" id="prePostWarmup" onchange="saveSchedule()"><span class="sw-t"></span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid g2">
+        <div class="bcard mb">
+          <div class="spread">
+            <div>
+              <strong>🧘 Post-Publish Cool-Down Dwell (Anti-Hit-&amp;-Run)</strong>
+              <div class="hint">Keeps the browser open 22–35s after clicking Publish to view the live Pin &amp; browse feed naturally so Pinterest analytics settle cleanly.</div>
+            </div>
+            <label class="sw"><input type="checkbox" id="postPublishCooldown" checked onchange="saveSchedule()"><span class="sw-t"></span></label>
+          </div>
+        </div>
+
+        <div class="bcard mb">
+          <div class="spread">
+            <div>
+              <strong>🔀 Shuffle Account Order Per Round</strong>
+              <div class="hint">Randomizes account posting sequence each round (never robotic 1→2→3→4→5→6 lockstep on the same IP).</div>
+            </div>
+            <label class="sw"><input type="checkbox" id="shuffleAccountOrder" checked onchange="saveSchedule()"><span class="sw-t"></span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid g2">
+        <div class="bcard">
+          <div class="spread">
+            <div>
+              <strong>⌨️ Human Keystroke Dynamics</strong>
+              <div class="hint">Types pin titles and descriptions with natural variable cadence, word pauses, and realistic human rhythm instead of instant bot text injection.</div>
+            </div>
+            <label class="sw"><input type="checkbox" id="humanTyping" onchange="saveSchedule()"><span class="sw-t"></span></label>
+          </div>
+        </div>
+
+        <div class="bcard">
+          <div class="spread">
+            <div>
+              <strong>🎲 Schedule Timing Jitter (Anti-Pattern)</strong>
+              <div class="hint">Applies ±3 to 6 minutes of organic jitter to scheduled post times so posting rounds never run at exact predictable clock marks.</div>
+            </div>
+            <label class="sw"><input type="checkbox" id="scheduleJitter" onchange="saveSchedule()"><span class="sw-t"></span></label>
+          </div>
+        </div>
+
+        <div class="bcard">
+          <div class="spread">
+            <div>
+              <strong>💬 AI Pin Commenting (Experimental & Dormant)</strong>
+              <div class="hint">Default: OFF. Live commenting is strictly off to protect account trust. When off, AI Warm-Up performs Saves only. Leave OFF unless you intentionally enable it later.</div>
+            </div>
+            <label class="sw"><input type="checkbox" id="commentEnabled" onchange="saveSchedule()"><span class="sw-t"></span></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Configurable Warm-Up & Feed Browsing Duration Controls -->
+      <div style="margin-top:16px;padding:14px;background:rgba(255,255,255,.03);border:1px solid rgba(245,158,11,.2);border-radius:10px">
+        <div class="grid g2" style="align-items:start">
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+              <strong>⏱️ Warm-Up Feed Browsing Duration</strong>
+              <div class="row">
+                <input class="inp" type="number" id="warmupMinutes" min="1" max="180" style="width:75px;padding:4px 8px;text-align:center" oninput="setQuickWarmup(this.value,false)" onchange="setQuickWarmup(this.value,true)">
+                <span style="font-weight:600;color:var(--tx)">minutes</span>
+              </div>
+            </div>
+            <div class="hint">How long each account organically scrolls and interacts with the Pinterest home feed during warm-up sessions. Type any custom minutes.</div>
+            <div class="row" style="margin-top:8px;gap:6px" id="warmupPillsSched">
+              <button class="btn xs" type="button" data-min="1" onclick="setQuickWarmup(1)">1m</button>
+              <button class="btn xs" type="button" data-min="3" onclick="setQuickWarmup(3)">3m</button>
+              <button class="btn xs" type="button" data-min="5" onclick="setQuickWarmup(5)">5m</button>
+              <button class="btn xs" type="button" data-min="10" onclick="setQuickWarmup(10)">10m</button>
+              <button class="btn xs" type="button" data-min="15" onclick="setQuickWarmup(15)">15m</button>
+              <button class="btn xs" type="button" data-min="30" onclick="setQuickWarmup(30)">30m</button>
+              <button class="btn xs" type="button" data-min="60" onclick="setQuickWarmup(60)">60m</button>
+            </div>
+          </div>
+
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+              <strong>🛡️ Pre-Post Feed Browsing (Before Publishing)</strong>
+              <div class="row">
+                <input class="inp" type="number" id="prePostMinutes" min="1" max="60" style="width:75px;padding:4px 8px;text-align:center" oninput="setQuickPrePost(this.value,false)" onchange="setQuickPrePost(this.value,true)">
+                <span style="font-weight:600;color:var(--tx)">minutes</span>
+              </div>
+            </div>
+            <div class="hint">Organic human feed warm-up &amp; niche search performed right before creating each pin (prevents spam flags). Default: 2 minutes.</div>
+            <div class="row" style="margin-top:8px;gap:6px" id="prePostPills">
+              <button class="btn xs" type="button" data-min="1" onclick="setQuickPrePost(1)">1m</button>
+              <button class="btn xs" type="button" data-min="2" onclick="setQuickPrePost(2)">2m (Pro Safe)</button>
+              <button class="btn xs" type="button" data-min="3" onclick="setQuickPrePost(3)">3m</button>
+              <button class="btn xs" type="button" data-min="5" onclick="setQuickPrePost(5)">5m</button>
+              <button class="btn xs" type="button" data-min="10" onclick="setQuickPrePost(10)">10m</button>
+              <button class="btn xs" type="button" data-min="15" onclick="setQuickPrePost(15)">15m</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Monitor Tiling & Account Post Delay -->
+        <div class="grid g2" style="align-items:start;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.06)">
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+              <strong>🖥️ Tiled Multi-Window Display Monitor</strong>
+            </div>
+            <div class="hint">Select which screen to tile all 6 browser windows on so they stay strictly within that single monitor without crossing over.</div>
+            <select class="inp" id="warmupDisplayScreen" onchange="saveSchedule()" style="margin-top:8px;width:100%">
+              <option value="auto">Auto (Smart Fit Best Monitor)</option>
+            </select>
+          </div>
+
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+              <strong>⏱️ Wait Time Between Accounts (Post Gap)</strong>
+              <div class="row">
+                <input class="inp" type="number" id="gapAfterPost" min="0" max="60" style="width:75px;padding:4px 8px;text-align:center" oninput="setQuickGap(this.value,false)" onchange="setQuickGap(this.value,true)">
+                <span style="font-weight:600;color:var(--tx)">minutes</span>
+              </div>
+            </div>
+            <div class="hint">Pause between accounts in a posting round to prevent suspicious concurrent activity.</div>
+            <div class="row" style="margin-top:8px;gap:6px" id="gapPills2">
+              <button class="btn xs" type="button" data-min="1" onclick="setQuickGap(1)">1m</button>
+              <button class="btn xs" type="button" data-min="2" onclick="setQuickGap(2)">2m (Standard)</button>
+              <button class="btn xs" type="button" data-min="3" onclick="setQuickGap(3)">3m</button>
+              <button class="btn xs" type="button" data-min="5" onclick="setQuickGap(5)">5m (Safe)</button>
+              <button class="btn xs" type="button" data-min="10" onclick="setQuickGap(10)">10m</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ AI & KEYWORDS ══════════════ -->
+<section class="panel" id="p-ai">
+  <div class="card">
+    <div class="card-h">
+      <div>
+        <div class="kick">Free Google Gemini + Paid OpenRouter</div>
+        <div class="card-t">🧠 Pinterest AI Copywriter &amp; Keyword Intelligence</div>
+        <div class="card-d">Switch freely between <b>100% Free Google AI Studio (Gemini API)</b> and <b>Paid OpenRouter</b>. Writes authentic, human-toned SEO titles, rich descriptions, and visual Alt-Text with intelligent keyword clustering.</div>
+      </div>
+      <div class="row">
+        <button class="btn ai sm" onclick="testAi()">🧪 Test AI Voice &amp; Tone</button>
+        <button class="btn pri sm" onclick="saveAi()">💾 Save AI Settings</button>
+      </div>
+    </div>
+
+    <div class="note info mb" id="aiStatus">—</div>
+
+    <div class="grid g2">
+      <div>
+        <!-- AI Provider Switcher -->
+        <div class="field">
+          <label class="fl">🔌 Active AI Provider (Keep Paid OFF &amp; Use Free Gemini)</label>
+          <input type="hidden" id="aiProvider" value="gemini">
+          <div class="grid g2" style="gap:8px">
+            <button type="button" class="btn" id="btnProvGemini" onclick="setAiProvider('gemini')" style="justify-content:center;font-weight:800;border:1.5px solid #10b981;background:rgba(16,185,129,.18);color:#fff">
+              🆓 Google AI Studio (Gemini FREE)
+            </button>
+            <button type="button" class="btn" id="btnProvOpenRouter" onclick="setAiProvider('openrouter')" style="justify-content:center;font-weight:700">
+              💳 OpenRouter (Paid Credit)
+            </button>
+          </div>
+          <div class="hint">Select <b>Google AI Studio (Gemini FREE)</b> to use your free <code>AIzaSy...</code> key without touching paid OpenRouter credits.</div>
+        </div>
+
+        <!-- FREE GOOGLE GEMINI BOX -->
+        <div id="aiGeminiBox" style="padding:12px;border:1px solid rgba(16,185,129,.35);background:rgba(16,185,129,.06);border-radius:10px;margin-bottom:14px">
+          <div class="field" style="margin-bottom:10px">
+            <div class="spread mb">
+              <label class="fl" style="margin:0;color:#34d399" for="aiKeys">🆓 Google AI Studio — Gemini API Key(s) (FREE)</label>
+              <div class="row" style="gap:6px">
+                <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="btn xs" style="text-decoration:none;color:#34d399;border-color:rgba(16,185,129,.4)">🔑 Get Free Key ↗</a>
+                <button class="btn xs" type="button" onclick="toggleMask('aiKeys',this)">👁 Show</button>
+              </div>
+            </div>
+            <textarea class="inp mono mask" id="aiKeys" rows="2" placeholder="AIzaSy... (Paste 1 or multiple free Gemini keys, one per line)"></textarea>
+            <div class="hint">Supports single key or multi-key rotation. Multimodal vision works automatically on both Images &amp; Videos.</div>
+          </div>
+
+          <div class="field" style="margin-bottom:0">
+            <label class="fl" style="color:#34d399" for="aiGeminiModel">🤖 Free Gemini Model</label>
+            <select class="inp" id="aiGeminiModel">
+              <option value="gemini-2.5-flash">gemini-2.5-flash (Recommended: Fast + Multimodal Vision + Best Human Copy)</option>
+              <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Highest Free Daily Quota)</option>
+              <option value="gemini-2.5-pro">gemini-2.5-pro (Deepest Reasoning &amp; Storytelling)</option>
+              <option value="gemini-2.0-flash">gemini-2.0-flash (Legacy Fast Vision)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- PAID OPENROUTER BOX -->
+        <div id="aiOpenRouterBox" style="display:none;padding:12px;border:1px solid rgba(59,130,246,.3);background:rgba(59,130,246,.05);border-radius:10px;margin-bottom:14px">
+          <div class="field">
+            <div class="spread mb">
+              <label class="fl" style="margin:0" for="aiOr">⚡ OpenRouter API Key (Paid / Credit)</label>
+              <button class="btn xs" type="button" onclick="toggleMask('aiOr',this)">👁 Show</button>
+            </div>
+            <input class="inp mono mask" id="aiOr" placeholder="sk-or-v1-…">
+            <div class="hint">Supports vision &amp; top creator models. Uses your OpenRouter account credit.</div>
+          </div>
+
+          <!-- Dual Model Architecture -->
+          <div class="grid g2">
+            <div class="field" style="margin-bottom:0">
+              <label class="fl" for="aiPrimaryModel">🥇 Primary Model</label>
+              <select class="inp" id="aiPrimaryModel">
+                <option value="anthropic/claude-sonnet-4.5">anthropic/claude-sonnet-4.5 (Recommended: Claude Sonnet 4 - Most Human Creator)</option>
+                <option value="anthropic/claude-sonnet-5">anthropic/claude-sonnet-5 (Claude Sonnet 5)</option>
+                <option value="openai/gpt-4o">openai/gpt-4o (GPT-4o)</option>
+                <option value="openai/chatgpt-4o-latest">openai/chatgpt-4o-latest</option>
+                <option value="meta-llama/llama-3.3-70b-instruct">meta-llama/llama-3.3-70b-instruct</option>
+              </select>
+              <div class="hint">Inspects image visual &amp; writes authentic copy.</div>
+            </div>
+
+            <div class="field" style="margin-bottom:0">
+              <label class="fl" for="aiSecondaryModel">🥈 Secondary Fallback Model</label>
+              <select class="inp" id="aiSecondaryModel">
+                <option value="openai/gpt-4o-mini">openai/gpt-4o-mini (Recommended: Fast, Vision &amp; Reliable)</option>
+                <option value="meta-llama/llama-3.3-70b-instruct">meta-llama/llama-3.3-70b-instruct (Llama 3.3)</option>
+                <option value="openai/gpt-4o">openai/gpt-4o</option>
+              </select>
+              <div class="hint">Automatically called if primary model fails or times out.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pinterest AI Disclosure -->
+        <div class="bcard mb" style="border-color:rgba(139,92,246,.35);background:rgba(139,92,246,.08)">
+          <div class="spread">
+            <div>
+              <strong style="color:#c4b5fd">🏷️ Mark as AI-generated on Pinterest</strong>
+              <div class="hint">Automatically toggles Pinterest's official AI content disclosure switch ON during pin creation.</div>
+            </div>
+            <label class="sw"><input type="checkbox" id="aiLabel" checked><span class="sw-t"></span></label>
+          </div>
+        </div>
+
+        <!-- Keyword Intelligence -->
+        <div class="field">
+          <label class="fl" for="aiKeywordPool">🎯 Target Keyword Pool (Smart Clustering)</label>
+          <textarea class="inp" id="aiKeywordPool" rows="3" placeholder="cozy living room, warm minimalism, modern boho aesthetic, interior design 2026, home styling"></textarea>
+          <div class="hint">Enter target keywords (separated by commas or lines). The AI intelligently inspects the image visual and board, picks only the relevant keywords, and clubs them into Title, Description, and Alt-Text!</div>
+        </div>
+
+        <!-- Hashtags & Links -->
+        <div class="grid g2">
+          <div class="field">
+            <label class="fl" for="aiTags">#️⃣ Custom Hashtag Pool</label>
+            <input class="inp" id="aiTags" placeholder="#PinterestInspo #Aesthetic #HomeDecor">
+          </div>
+          <div class="field">
+            <label class="fl" for="aiLink">🔗 Fallback Destination Link</label>
+            <input class="inp" id="aiLink" placeholder="https://yoursite.com">
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="sw"><input type="checkbox" id="aiUse" checked><span class="sw-t"></span><span>Let AI write captions &amp; Alt-Text for pins</span></label>
+        </div>
+      </div>
+
+      <div>
+        <div class="field">
+          <label class="fl" for="aiPrompt">📝 Master Human Creator Prompt</label>
+          <textarea class="inp mono" id="aiPrompt" rows="18"></textarea>
+          <div class="hint">Instructs the AI to write like an authentic, passionate human creator without robotic clichés. Leave blank to restore default.</div>
+        </div>
+
+        <!-- Test AI output container -->
+        <div id="aiTestOutput" style="display:none" class="bcard mt">
+          <div class="spread mb">
+            <strong style="color:var(--ok)">🧪 AI Generation Preview</strong>
+            <span class="tag ok" id="testSourceTag">OpenRouter</span>
+          </div>
+          <div class="mb"><b>Title:</b> <span id="testTitle">—</span></div>
+          <div class="mb"><b>Description:</b> <div id="testDesc" style="color:var(--dim);margin-top:2px;font-size:.84rem;white-space:pre-wrap">—</div></div>
+          <div class="mb"><b>Alt-Text:</b> <span id="testAlt" style="color:var(--mu);font-size:.83rem">—</span></div>
+          <div><b>Hashtags:</b> <span id="testTags" style="color:#ff647c">—</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ HISTORY ══════════════ -->
+<section class="panel" id="p-history">
+  <div class="grid g4 mb">
+    <div class="stat"><div class="stat-n" style="color:var(--ok)" id="hToday">0</div><div class="stat-l">Today</div><div class="stat-s" id="hStreak">—</div></div>
+    <div class="stat"><div class="stat-n" style="color:var(--p)" id="h7">0</div><div class="stat-l">Last 7 Days</div></div>
+    <div class="stat"><div class="stat-n" style="color:var(--ai)" id="h30">0</div><div class="stat-l">Last 30 Days</div></div>
+    <div class="stat"><div class="stat-n" id="hAll">0</div><div class="stat-l">All Time</div><div class="stat-s" id="hBest">—</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-h">
+      <div><div class="kick">Record</div><div class="card-t">📜 Published Pins History</div>
+        <div class="card-d">Every published pin is tracked with direct links and boards to avoid duplicate postings.</div></div>
+      <div class="row">
+        <button class="btn sm" onclick="location.href='/api/history.csv'">⬇ Export CSV</button>
+        <button class="btn dan sm" onclick="clearHistory()">🗑 Clear Memory</button>
+      </div>
+    </div>
+    <div class="scroll-x"><table class="tbl">
+      <thead><tr><th>When</th><th>Account</th><th>File</th><th>Target Board</th><th>Status</th><th>Pinterest Link</th></tr></thead>
+      <tbody id="histBody"><tr><td colspan="6" class="empty">No pins posted yet.</td></tr></tbody>
+    </table></div>
+  </div>
+</section>
+
+<!-- ══════════════ SETTINGS ══════════════ -->
+<section class="panel" id="p-settings">
+  <div class="card">
+    <div class="card-h"><div><div class="kick">Storage</div><div class="card-t">📂 Upload Queue Location</div>
+      <div class="card-d">Where your Pinterest images, videos, and account folders are stored on your computer.</div></div></div>
+
+    <div class="field">
+      <label class="fl" for="rootInput">Folder Path</label>
+      <div class="row" style="gap:8px;flex-wrap:nowrap">
+        <input class="inp mono" id="rootInput" placeholder="C:\Users\...\Videos\Pinterest Automation Pro" style="flex:1">
+        <button class="btn go" type="button" id="btnPickFolder" onclick="pickRootFolder()" style="white-space:nowrap;font-weight:700">📁 Browse Folder…</button>
+      </div>
+      <div class="hint" id="rootCurrent">—</div>
+    </div>
+    <div class="row">
+      <button class="btn pri" onclick="saveRoot(true)">💾 Save &amp; Move Content</button>
+      <button class="btn" onclick="saveRoot(false)">Save Without Moving</button>
+      <button class="btn" onclick="resetRoot()">↩ Reset to Default</button>
+    </div>
+
+    <div class="grid g2 mt">
+      <div class="bcard"><div class="fl">📌 Pinterest Upload Queue</div><div class="mono fpath" style="max-width:none" id="fpP">—</div>
+        <button class="btn xs mt" onclick="openFolder('pinterest')">Open Folder</button></div>
+      <div class="bcard"><div class="fl">↷ Skipped Media</div><div class="mono fpath" style="max-width:none" id="fpS">—</div>
+        <button class="btn xs mt" onclick="openFolder('skipped')">Open Folder</button></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h">
+      <div>
+        <div class="kick">100% Free GitHub OTA</div>
+        <div class="card-t">🔄 App Version &amp; 1-Click Auto-Update</div>
+        <div class="card-d">Receive instant bug fixes and upgrades without touching your logged-in Pinterest accounts, settings, or upload queues.</div>
+      </div>
+      <div class="row">
+        <span class="tag ok" id="settingsVerBadge">v5.1.0</span>
+        <button class="btn sm" id="btnCheckUpdate" onclick="checkAppUpdate(true)">🔍 Check for Updates</button>
+        <button class="btn sm go" id="btnApplyUpdate" onclick="installAppUpdate()" style="display:none;font-weight:800">⬆️ Update Now</button>
+      </div>
+    </div>
+    <div class="note info mb" id="updateStatusBox">Current version: <b>v5.1.0</b>. Link a public GitHub repository below to enable 1-click updates for all students.</div>
+    <div class="field" style="margin-bottom:0">
+      <label class="fl" for="updateRepoInput">GitHub Update Repository (Public <code>username/repo</code> or URL)</label>
+      <div class="row" style="gap:8px;flex-wrap:nowrap">
+        <input class="inp mono" id="updateRepoInput" placeholder="e.g. your-github-username/pinterest-automation-pro" style="flex:1">
+        <button class="btn pri" type="button" onclick="saveUpdateRepo()">💾 Save Update Source</button>
+      </div>
+      <div class="hint">Free forever via GitHub HTTPS — students don't even need Git installed on their PC.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h">
+      <div><div class="card-t">🩺 System Health Doctor</div><div class="card-d">Validates browser engine, folders, sessions, and board connectivity.</div></div>
+      <button class="btn pri sm" onclick="runDiagnostics()">Run Diagnostic Check</button>
+    </div>
+    <div id="diagOut"><div class="empty">Click <b>Run Diagnostic Check</b> to verify system integrity.</div></div>
+  </div>
+</section>
+
+<!-- ══════════════ MODALS ══════════════ -->
+<datalist id="boardOptions"></datalist>
+
+<!-- Edit Pin Meta Modal -->
+<div class="modal-bg" id="metaModal" onclick="if(event.target===this)closeMeta()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="metaTitle">
+    <div class="modal-t" id="metaTitle">✏️ Pin Details</div>
+    <input type="hidden" id="mPath">
+
+    <div id="mPin">
+      <div class="field">
+        <label class="fl" for="mBoard">Target Board <span style="color:var(--mu);font-weight:400">(blank = rotation picks)</span></label>
+        <input class="inp" id="mBoard" list="boardOptions" placeholder="Select or type a board" autocomplete="off">
+        <div class="hint" id="mBoardHint"></div>
+      </div>
+      <div class="field">
+        <label class="fl" for="mTitle">Pin Title *</label>
+        <input class="inp" id="mTitle" maxlength="100" placeholder="High-CTR creator hook title" oninput="counters()">
+        <div class="count" id="mTitleC">0 / 100</div>
+      </div>
+      <div class="field">
+        <label class="fl" for="mDesc">Description</label>
+        <textarea class="inp" id="mDesc" rows="3" placeholder="Engaging description with CTA and hashtags"></textarea>
+      </div>
+      <div class="field">
+        <label class="fl" for="mAlt">Alt Text (Pinterest Visual Search SEO)</label>
+        <input class="inp" id="mAlt" placeholder="Crisp visual description of the image content">
+      </div>
+      <div class="field">
+        <label class="sw"><input type="checkbox" id="mAiLabel" checked><span class="sw-t"></span>
+          <span>Mark as AI-generated on Pinterest</span></label>
+      </div>
+      <div class="field">
+        <label class="fl" for="mLink">Destination URL / Affiliate Link</label>
+        <input class="inp" id="mLink" type="url" placeholder="https://yourwebsite.com">
+      </div>
+    </div>
+
+    <div class="note info">
+      <button class="btn ai wide" id="btnGen" onclick="genCaption()">✨ AI Write Pin Details</button>
+      <div class="hint mt" style="color:inherit;opacity:.85">Examines the image visual and filename to craft an SEO title, rich description, and alt-text.</div>
+    </div>
+
+    <div class="modal-a">
+      <button class="btn" onclick="closeMeta()">Cancel</button>
+      <button class="btn pri" onclick="saveMeta()">Save Details</button>
+    </div>
+  </div>
+</div>
+
+<!-- Account Settings Modal -->
+<div class="modal-bg" id="accModal" onclick="if(event.target===this)closeAcc()">
+  <div class="modal" style="max-width:560px" role="dialog" aria-modal="true" aria-labelledby="accTitle">
+    <div class="modal-t" id="accTitle">⚙️ Pinterest Account Settings</div>
+    <div class="field"><label class="fl" for="acUser">Username / Handle</label><input class="inp" id="acUser" placeholder="your_handle"></div>
+    <div class="field"><label class="fl" for="acEmail">Account Gmail / Email</label><input class="inp" id="acEmail" type="email" placeholder="example@gmail.com"></div>
+    <div class="field"><label class="fl" for="acLink">Profile Link</label><input class="inp" id="acLink" placeholder="https://www.pinterest.com/your_handle/"></div>
+    <div class="field">
+      <label class="fl" for="acLinks">Rotating Website Links for this Account</label>
+      <textarea class="inp mono" id="acLinks" rows="3" placeholder="https://site.com/link1&#10;https://site.com/link2"></textarea>
+      <div class="hint">One per line. Rotated automatically on each pin.</div>
+    </div>
+    <div class="field">
+      <label class="fl" for="acKeywords">🎯 Target Niche Keywords &amp; Search Tags for this Account</label>
+      <textarea class="inp" id="acKeywords" rows="2" placeholder="e.g. courtroom evidence, legal forensics, bodycam footage, criminal justice analysis..."></textarea>
+      <div class="hint">The AI extracts search ideas strictly from this pool for pins on this account. Zero random filler.</div>
+    </div>
+    <div class="field"><label class="sw"><input type="checkbox" id="acAi"><span class="sw-t"></span>
+      <span>Let AI write captions for this account</span></label></div>
+    <div class="field" id="acBoardsWrap">
+      <label class="fl">Allowed Boards for this Account</label>
+      <div class="blist" id="acBoards"></div>
+      <div class="hint" id="acBoardsHint"></div>
+    </div>
+    <div class="modal-a">
+      <button class="btn" onclick="closeAcc()">Cancel</button>
+      <button class="btn pri" id="acSave" onclick="saveAcc()">💾 Save Account Settings</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-w" id="toasts"></div>
+
+</div>
+
+<script>
+'use strict'
+
+let state = {}
+let boardsData = { accounts: [] }
+let es = null
+let lost = false
+let metaItem = null
+let accCtx = null
+let tab = 'home'
+let qFilter = 'all'
+let mediaTypeFilter = 'all'
+const selectedQueuePaths = new Set()
+
+const STEPS = [
+  'Opening Pinterest', 'Verifying Login & Warm-Up', 'Opening Pin Builder', 'Attaching Media',
+  'Processing Upload', 'Setting SEO Title & Desc', 'Selecting Board', 'Setting Alt-Text, Topics & AI',
+  'Clicking Publish', 'Confirming Pin on Server', 'Post-Publish Cool-Down',
+]
+
+function esc(s) {
+  return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+}
+function $(id) { return document.getElementById(id) }
+function val(id) { const e = $(id); return e ? e.value : '' }
+function num(id, dflt) { const n = Number(val(id)); return Number.isFinite(n) ? n : dflt }
+function chk(id) { const e = $(id); return e ? e.checked : false }
+function setIfIdle(id, v) { const e = $(id); if (e && document.activeElement !== e) e.value = v }
+function checkIfIdle(id, v) { const e = $(id); if (e && document.activeElement !== e) e.checked = !!v }
+
+function toast(msg, kind) {
+  const wrap = $('toasts')
+  const el = document.createElement('div')
+  el.className = 'toast ' + (kind || 'info')
+  el.textContent = msg
+  wrap.appendChild(el)
+  setTimeout(() => el.remove(), kind === 'bad' ? 7000 : 4000)
+}
+
+async function api(url, opts) {
+  try {
+    const r = await fetch(url, opts)
+    const data = await r.json().catch(() => ({}))
+    if (!r.ok) { toast(data.error || ('Request failed (' + r.status + ')'), 'bad'); return null }
+    return data
+  } catch (err) {
+    toast('Could not reach the tool: ' + err.message, 'bad')
+    return null
+  }
+}
+function post(url, body) {
+  return api(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body || {}),
+  })
+}
+
+function fmt12(t) {
+  if (!t) return '—'
+  const parts = String(t).split(':')
+  let h = Number(parts[0]) || 0
+  const m = parts[1] || '00'
+  const ap = h >= 12 ? 'PM' : 'AM'
+  h = h % 12 || 12
+  return h + ':' + m + ' ' + ap
+}
+function dhaka(iso) {
+  const ts = Date.parse(iso)
+  if (Number.isNaN(ts)) return '—'
+  return new Date(ts).toLocaleString('en-US', {
+    timeZone: 'Asia/Dhaka', month: 'short', day: 'numeric',
+    hour: 'numeric', minute: '2-digit',
+  })
+}
+function relative(iso) {
+  const ts = Date.parse(iso)
+  if (Number.isNaN(ts)) return '—'
+  const mins = Math.round((ts - Date.now()) / 60000)
+  if (mins <= 0) return 'due now'
+  if (mins < 60) return 'in ' + mins + 'm'
+  const h = Math.floor(mins / 60)
+  return 'in ' + h + 'h ' + (mins % 60) + 'm'
+}
+function liveSlots() { return (state.slots && state.slots.pinterest || []).filter(s => s.loggedIn) }
+
+function showTab(name) {
+  tab = name
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === name))
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'p-' + name))
+  if (name === 'boards') loadBoards()
+  if (name === 'history') loadHistory()
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+let reconnectTimer = null
+function scheduleReconnect() {
+  if (reconnectTimer) return
+  reconnectTimer = setTimeout(async () => {
+    reconnectTimer = null
+    if (!lost && es && es.readyState === EventSource.OPEN) return
+    try {
+      const r = await fetch('/api/status', { cache: 'no-store' })
+      if (r.ok) {
+        const s = await r.json().catch(() => null)
+        if (s) { state = s }
+        connect()
+        render()
+        return
+      }
+    } catch {}
+    scheduleReconnect()
+  }, 3000)
+}
+
+function connect() {
+  if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null }
+  if (es) { try { es.close() } catch {} }
+  es = new EventSource('/api/events')
+  es.onopen = () => {
+    if (lost) {
+      lost = false
+      addLog({ level: 'success', msg: '✓ Reconnected to backend server — state restored.', ts: Date.now() })
+      toast('Reconnected to backend server', 'ok')
+      refresh()
+    }
+  }
+  es.addEventListener('state', e => {
+    const wasLost = lost
+    lost = false
+    try { state = JSON.parse(e.data); render() } catch (err) { console.error(err) }
+    if (wasLost) {
+      addLog({ level: 'success', msg: '✓ Live connection restored.', ts: Date.now() })
+    }
+  })
+  es.onmessage = e => { try { addLog(JSON.parse(e.data)) } catch (err) {} }
+  es.onerror = () => {
+    if (!lost) {
+      lost = true
+      addLog({ level: 'error', msg: 'Connection lost — auto-reconnecting…', ts: Date.now() })
+      renderPills()
+    }
+    if (!es || es.readyState === EventSource.CLOSED) {
+      scheduleReconnect()
+    } else {
+      scheduleReconnect()
+    }
+  }
+}
+
+async function refresh() {
+  const s = await api('/api/status')
+  if (s) { state = s; render() }
+}
+
+function render() {
+  const jobs = [renderPills, renderStats, renderRunControls, renderAccounts,
+    renderQueue, renderSchedule, renderAi, renderChart, renderProgress,
+    renderFolders, renderBanner, renderBoardOptions]
+  for (const fn of jobs) {
+    try { fn() } catch (err) { console.error(fn.name, err) }
+  }
+  if (tab === 'boards') {
+    const bc = $('boardsContainer')
+    if (!bc || !bc.contains(document.activeElement)) loadBoards()
+  }
+}
+
+function renderPills() {
+  const p = liveSlots().length
+  const auto = state.automation || {}
+  const out = []
+  if (lost) out.push('<span class="pill bad"><span class="dot live"></span>Offline</span>')
+  out.push('<span class="pill ' + (p ? 'p' : 'bad') + '">' + (p ? '📌 ' + p + ' Pinterest Accounts' : '📌 No Accounts Connected') + '</span>')
+  if (state.running) {
+    out.push('<span class="pill busy" id="topCountdownPill"><span class="dot live"></span>🔥 <b id="topCountdownDigits">RUNNING: ' + esc(opLabel(state.operation)) + '</b></span>')
+  } else if (auto.autoStart && auto.nextRunAt) {
+    out.push('<span class="pill ok" id="topCountdownPill"><span class="dot live"></span>⏰ Next Round: <b id="topCountdownDigits">' + esc(relative(auto.nextRunAt)) + '</b></span>')
+  } else {
+    out.push('<span class="pill" id="topCountdownPill">⏰ Manual schedule</span>')
+  }
+  if (auto.realPosting === false) out.push('<span class="pill busy">🧪 Test Simulation Mode</span>')
+  const openCount = Number(state.openBrowsersCount || 0)
+  if (openCount > 0) {
+    out.push('<span class="pill dan" style="font-weight:700;background:rgba(239,68,68,0.18);border-color:rgba(239,68,68,0.5);color:#fca5a5"><span class="dot live"></span>' + openCount + ' Browser' + (openCount > 1 ? 's' : '') + ' Open</span>')
+  }
+  $('topPills').innerHTML = out.join('')
+
+  const topBtn = $('topCloseAllBtn')
+  if (topBtn) {
+    if (openCount > 0) {
+      topBtn.innerHTML = '🛑 Close All Browsers (' + openCount + ')'
+      topBtn.style.boxShadow = '0 0 14px rgba(239, 68, 68, 0.65)'
+      topBtn.style.borderColor = '#ef4444'
+    } else {
+      topBtn.innerHTML = '🛑 Close All Browsers'
+      topBtn.style.boxShadow = 'none'
+      topBtn.style.borderColor = 'var(--dan)'
+    }
+  }
+
+  $('tbAcc').textContent = p
+  $('tbQueue').textContent = (state.folderQueue || []).length
+  updateBrowserModeBtn()
+}
+
+function opLabel(op) {
+  if (!op) return ''
+  const map = {
+    run: 'Posting Live', 'dry-run': 'Testing Pins', 'auto-run': 'Auto Round',
+    stopping: 'Stopping…', 'sync-boards': 'Reading Boards',
+    'warmup-all': 'Parallel Warm-Up (All Accounts)',
+  }
+  if (map[op]) return map[op]
+  if (op.indexOf('login-') === 0) {
+    const bits = op.split('-')
+    return 'Logging in to account #' + bits[2]
+  }
+  if (op.indexOf('post-warmup-') === 0) {
+    const bits = op.split('-')
+    return 'Warm-Up + Posting #' + (bits[3] || bits[2])
+  }
+  if (op.indexOf('post-direct-') === 0) {
+    const bits = op.split('-')
+    return 'Direct Posting #' + (bits[3] || bits[2])
+  }
+  if (op.indexOf('warmup-') === 0) {
+    const bits = op.split('-')
+    return 'Warming up account #' + (bits[2] || bits[1])
+  }
+  return op
+}
+
+function renderStats() {
+  const q = state.folderQueue || []
+  const posted = state.postedToday || {}
+  const auto = state.automation || {}
+  const ready = q.filter(i => i.hasMeta).length
+
+  $('stQueue').textContent = q.length
+  $('stQueueSub').textContent = ready + ' pins ready with captions'
+
+  const total = Number(posted.pinterest) || 0
+  $('stToday').textContent = total
+  $('stTodaySub').textContent = 'Daily cap: ' + (auto.dailyCapPerAccount || 10) + ' / account'
+
+  const p = liveSlots().length
+  $('stAcc').textContent = p
+  $('stAccSub').textContent = p + ' connected & verified'
+
+  if (auto.autoStart && auto.nextRunAt) {
+    $('stNext').textContent = relative(auto.nextRunAt)
+    $('stNextSub').textContent = dhaka(auto.nextRunAt) + ' Dhaka'
+  } else {
+    $('stNext').textContent = 'Manual'
+    $('stNextSub').textContent = 'Auto schedule is OFF'
+  }
+}
+
+function renderRunControls() {
+  const busy = !!state.running
+  const openCount = Number(state.openBrowsersCount || 0)
+  ;['btnRound', 'btnAll', 'btnTest'].forEach(id => { const e = $(id); if (e) e.disabled = busy })
+  $('btnStop').disabled = !busy && openCount === 0
+  $('opPill').style.display = busy ? 'inline-flex' : 'none'
+  if (busy) $('opText').textContent = opLabel(state.operation)
+  if ($('livePill')) $('livePill').style.display = busy ? 'inline-flex' : 'none'
+  if ($('idlePill')) $('idlePill').style.display = busy ? 'none' : 'inline-flex'
+  if (busy && !stepStartedAt) {
+    stepStartedAt = Date.now()
+    ensureStepTimer()
+    if ($('nowTitle') && $('nowTitle').textContent.indexOf('Waiting') === 0) {
+      $('nowTitle').textContent = opLabel(state.operation)
+    }
+    if ($('nowExtra')) $('nowExtra').textContent = opLabel(state.operation)
+  } else if (!busy) {
+    stepStartedAt = 0
+  }
+
+  const bClose = $('btnCloseAll')
+  if (bClose) {
+    bClose.innerHTML = openCount > 0 ? '🛑 Close All Browsers (' + openCount + ')' : '🛑 Close All Browsers'
+  }
+  const accClose = $('btnAccCloseAll')
+  if (accClose) {
+    accClose.innerHTML = openCount > 0 ? '🛑 Close All Browsers (' + openCount + ')' : '🛑 Close All Browsers'
+  }
+
+  const auto = state.automation || {}
+  const q = state.folderQueue || []
+  const live = liveSlots().length
+
+  let msg
+  if (!live) msg = '⚠ No Pinterest account is connected yet. Go to <b>Accounts</b> and log in.'
+  else if (!q.length) msg = '📂 The queue is empty. Drop images or videos into an account folder, then press Refresh.'
+  else if (auto.realPosting === false) msg = '🧪 Test mode is ON — pins will simulate without publishing. Switch on Real Posting in <b>Schedule</b> when ready.'
+  else msg = 'One round = each active account posts 1 pin. "Post Entire Queue" runs until all queues are empty.'
+  $('runHint').innerHTML = msg
+}
+
+function renderBanner() {
+  const op = state.operation || ''
+  const on = op.indexOf('login-') === 0
+  $('loginBanner').style.display = on ? 'block' : 'none'
+  if (on) {
+    const bits = op.split('-')
+    $('loginBannerText').innerHTML = '🌐 A browser window is open for Pinterest Account #' + esc(bits[2]) + '. Log in there — it will verify and close automatically.'
+  }
+
+  const openCount = Number(state.openBrowsersCount || 0)
+  const bBanner = $('browsersBanner')
+  if (bBanner) {
+    if (openCount > 0) {
+      bBanner.style.display = 'block'
+      const cntEl = $('browsersCountText')
+      if (cntEl) cntEl.textContent = openCount
+    } else {
+      bBanner.style.display = 'none'
+    }
+  }
+}
+
+function renderAccounts() {
+  const auto = state.automation || {}
+  const wMins = auto.warmupMinutes || Math.max(1, Math.round((auto.warmupDuration || 300) / 60))
+  setIfIdle('accWarmupMins', wMins)
+  updateWarmupPills(wMins)
+
+  const all = (state.slots && state.slots.pinterest) || []
+  const box = $('accGrid')
+  let html = all.map(s => accountCard(s)).join('')
+
+  const used = new Set(all.map(s => Number(s.slot)))
+  let next = 1
+  while (used.has(next)) next++
+  html += '<div class="acct" style="display:grid;place-items:center;border-style:dashed;padding:24px">' +
+    '<button class="btn pri big" onclick="login(\'pinterest\',' + next + ')"' + (state.running ? ' disabled' : '') + '>' +
+    '➕ Connect Pinterest Account #' + next + '</button></div>'
+  if (box._lastHtml !== html) {
+    box._lastHtml = html
+    box.innerHTML = html
+  }
+}
+
+function accountCard(s) {
+  const auto = state.automation || {}
+  const warmup = s.warmup || {}
+  const cap = (auto.warmupMode && warmup.safeDailyCap) ? Math.min(auto.dailyCapPerAccount || 10, warmup.safeDailyCap) : (auto.dailyCapPerAccount || 10)
+  const url = s.profileLink || (s.username ? 'https://www.pinterest.com/' + s.username + '/' : '')
+  const loggedIn = s.loggedIn
+  const isOpen = Boolean(s.browserOpen)
+
+  const warmupBadge = warmup.isWarmedUpToday
+    ? '<span class="tag ok" title="Warmed up today with organic human feed browsing">🔥 Warmed Up</span>'
+    : '<span class="tag warn" title="Account should be warmed up with organic feed browsing">⚠️ Warm-Up Needed</span>'
+
+  const postingOn = state.automation?.enabledAccounts?.['pinterest-' + s.slot] !== false
+  const badges = [
+    loggedIn ? '<span class="tag ok">✓ Verified</span>' : '<span class="tag bad">Session Expired</span>',
+    s.aiEnabled ? '<span class="tag ai">AI On</span>' : '<span class="tag mu">AI Off</span>',
+    warmupBadge,
+    isOpen ? '<span class="tag ok" style="background:#22c55e;color:#fff;font-weight:700">● Browser Open</span>' : '',
+  ].filter(Boolean).join(' ')
+
+  const boardCount = (s.syncedBoards || []).length
+  const totalPins = s.totalPins != null ? s.totalPins : (s.boardDetails || []).reduce((sum, b) => sum + (Number(b.pinCount) || 0), 0)
+  const boardInfo = boardCount > 0
+    ? '<span class="tag p" style="cursor:pointer" onclick="syncBoards(' + s.slot + ')" title="Click to refresh boards">' + boardCount + ' boards (' + totalPins + ' pins) 🔄</span>'
+    : '<span class="tag warn" style="cursor:pointer" onclick="syncBoards(' + s.slot + ')" title="Click to sync boards now">Boards not synced (Click to sync 🔄)</span>'
+
+  const profileAction = loggedIn
+    ? '<a href="javascript:void(0)" onclick="openAccountBrowser(\'pinterest\',' + s.slot + ',\'profile\')" style="font-weight:700;color:var(--pri,#e60023);text-decoration:underline;cursor:pointer" title="Open logged-in Pinterest Profile & Pins">Audit Profile ↗</a>' +
+      ' · <a href="javascript:void(0)" onclick="openAccountBrowser(\'pinterest\',' + s.slot + ',\'analytics\')" style="font-weight:700;color:#10b981;text-decoration:underline;cursor:pointer" title="Open logged-in Pinterest Business Hub & Analytics">Analytics ↗</a>'
+    : (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">Open Profile ↗</a>' : '')
+
+  const auditBtn =
+    '<button class="btn xs ' + (loggedIn ? 'pri' : '') + '" onclick="openAccountBrowser(\'pinterest\',' + s.slot + ',\'profile\')" title="Launch logged-in browser directly on this account\'s Profile & Pins">🔍 Profile</button>' +
+    '<button class="btn xs go" onclick="openAccountBrowser(\'pinterest\',' + s.slot + ',\'analytics\')" title="Launch logged-in browser directly on Business Hub / Analytics Dashboard">📊 Analytics</button>' +
+    '<button class="btn xs" onclick="openAccountBrowser(\'pinterest\',' + s.slot + ',\'feed\')" title="Launch logged-in browser on Pinterest Home Feed">🏠 Feed</button>' +
+    (isOpen ? '<button class="btn xs dan" onclick="closeAccountBrowser(\'pinterest\',' + s.slot + ')">🔴 Close</button>' : '')
+
+  const stageInfo = warmup.stageLabel ? ' · <span style="color:#f59e0b;font-weight:600">' + esc(warmup.stageLabel) + '</span>' : ''
+
+  const initial = (s.displayName || s.username || ('#' + s.slot)).trim().charAt(0).toUpperCase()
+  const avatarHtml = s.avatarUrl
+    ? '<div class="av" title="' + esc(s.displayName || s.username || '') + '"><img class="av-img" src="' + esc(s.avatarUrl) + '" alt="' + esc(s.username || '') + '" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'grid\'"><div class="av-fallback" style="display:none">' + esc(initial) + '</div></div>'
+    : '<div class="av" title="' + esc(s.displayName || s.username || '') + '"><div class="av-fallback">' + esc(initial) + '</div></div>'
+
+  const titleHtml = s.displayName
+    ? '<span class="acct-title">' + esc(s.displayName) + '</span> <span class="acct-handle">' + (s.username ? '@' + esc(s.username) : '') + '</span>'
+    : '<span class="acct-title">' + (s.username ? '@' + esc(s.username) : 'Account #' + s.slot) + '</span>'
+
+  const warmupMins = auto.warmupMinutes || Math.max(1, Math.round((auto.warmupDuration || 300) / 60))
+
+  const emailHtml = s.email
+    ? '<div style="margin-top:3px;font-size:0.78rem;color:#93c5fd;display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span>📧 <b style="user-select:all">' + esc(s.email) + '</b></span></div>'
+    : '<div style="margin-top:3px;font-size:0.75rem;color:var(--mu)">📧 <i>Gmail not saved yet</i> · <a href="javascript:void(0)" onclick="openAcc(\'pinterest\',' + s.slot + ')" style="color:#93c5fd;text-decoration:underline">Add Gmail</a></div>'
+
+  return '<div class="acct' + (isOpen ? ' running' : '') + '">' +
+    '<div class="acct-h"><div class="acct-id">' +
+      avatarHtml +
+      '<div style="min-width:0"><div class="acct-n">' + titleHtml + ' ' + badges + '</div>' +
+      emailHtml +
+      '<div class="acct-m">Slot #' + s.slot + ' · ' + s.postedToday + '/' + cap + ' today · ' + boardInfo + stageInfo +
+      (profileAction ? ' · ' + profileAction : '') +
+      '</div></div></div>' +
+      '<div class="row">' +
+        (!loggedIn ? '<button class="btn xs pri" onclick="login(\'pinterest\',' + s.slot + ')"' + (state.running ? ' disabled' : '') + ' title="Log in to restore this expired session automatically">🔐 Login / Recover</button>' : '') +
+        '<button class="btn xs ' + (postingOn ? 'go' : 'wrn') + '" aria-pressed="' + postingOn + '" onclick="toggleAccountPosting(' + s.slot + ', ' + !postingOn + ', this)"' + (state.running ? ' disabled' : '') + '>Posting: ' + (postingOn ? 'ON' : 'OFF') + '</button>' +
+        auditBtn +
+        '<button class="btn xs wrn btn-warmup-acc" onclick="warmupAccount(\'pinterest\',' + s.slot + ')"' + ((state.running || !loggedIn) ? ' disabled' : '') + ' title="' + (loggedIn ? ('Simulate ' + warmupMins + ' min of authentic human feed browsing to build trust') : 'Session expired — click Login / Recover first') + '">🔥 Warm Up (' + warmupMins + 'm)</button>' +
+        '<button class="btn xs ai" onclick="warmupAccountAiSave(' + s.slot + ')"' + ((state.running || !loggedIn) ? ' disabled' : '') + ' title="Smart Board-Relevant Warm-Up: searches niche keywords and saves 1–2 relevant pins to matching boards">📌 Smart Save Warm-Up</button>' +
+        '<button class="btn xs" onclick="syncBoards(' + s.slot + ')"' + ((state.running || !loggedIn) ? ' disabled' : '') + ' title="' + (loggedIn ? 'Sync boards for this account' : 'Session expired — click Login / Recover first') + '">🔄 Sync Boards</button>' +
+        '<button class="btn xs" onclick="refreshProfile(\'pinterest\',' + s.slot + ', this)" title="Refresh avatar & profile info from Pinterest">🔄 Refresh Profile</button>' +
+        '<button class="btn xs" onclick="openAccFolder(\'pinterest\',' + s.slot + ')">📂 Queue</button>' +
+        '<button class="btn xs" onclick="openAcc(\'pinterest\',' + s.slot + ')">⚙️ Settings</button>' +
+        '<button class="btn xs dan" onclick="logout(\'pinterest\',' + s.slot + ')"' + (state.running ? ' disabled' : '') + ' title="Disconnect account">✕</button>' +
+        '<button class="btn xs go" onclick="postNowAccount(' + s.slot + ', false)"' + ((state.running || !loggedIn || !postingOn) ? ' disabled' : '') + ' title="Post 1 pin immediately from this account\'s next rotated board (skips Pre-Post Warm-Up)">⚡ Direct Post</button>' +
+        '<button class="btn xs pri" onclick="postNowAccount(' + s.slot + ', true)"' + ((state.running || !loggedIn || !postingOn) ? ' disabled' : '') + ' title="Run Pre-Post Warm-Up first, then post 1 pin from this account\'s next rotated board">🔥 Warm-Up + Post</button>' +
+      '</div></div></div>'
+}
+
+async function toggleAccountPosting(slot, enabled, button) {
+  button.disabled = true
+  try {
+    const current = await fetch('/api/status').then(response => response.json())
+    const enabledAccounts = { ...current.automation.enabledAccounts, ['pinterest-' + slot]: enabled }
+    const result = await post('/api/run-settings', { enabledAccounts })
+    if (result?.ok) toast('Account #' + slot + ' posting ' + (enabled ? 'enabled' : 'paused'), 'ok')
+  } finally {
+    button.disabled = false
+    await refresh()
+  }
+}
+
+function renderQueue() {
+  const q = state.folderQueue || []
+  const list = $('qList')
+  const filters = $('qFilters')
+
+  if (!q.length) {
+    list.innerHTML = '<div class="empty"><span class="empty-i">📂</span>' +
+      '<div class="empty-t">Pinterest Upload Queue is Empty</div>' +
+      'Drop images (jpg, png, webp) or videos (mp4, mov) into your account queue folders.' +
+      '<div class="hint" style="margin-top:6px">Tip: Each account has separate <b>Images</b> and <b>Videos</b> folders ready for you!</div>' +
+      '<div class="mt"><button class="btn sm" onclick="openFolder()">📂 Open Queue Folder</button></div></div>'
+    filters.innerHTML = ''
+    return
+  }
+
+  const countAll = q.length
+  const countVideos = q.filter(i => i.kind === 'video').length
+  const countImages = q.filter(i => i.kind === 'image').length
+
+  const filteredQ = q.filter(item => {
+    if (mediaTypeFilter !== 'all' && item.kind !== mediaTypeFilter) return false
+    return true
+  })
+
+  const groups = {}
+  filteredQ.forEach(item => {
+    const slot = item.assignedSlot
+    const key = slot != null ? 'pinterest-' + slot : 'shared'
+    if (!groups[key]) {
+      let title = 'Shared Queue'
+      if (slot != null) {
+        const acc = ((state.slots && state.slots.pinterest) || []).find(a => Number(a.slot) === Number(slot))
+        title = acc && acc.displayName ? acc.displayName : (acc && acc.username ? '@' + acc.username : 'Account #' + slot)
+      }
+      groups[key] = { key, title, slot, items: [] }
+    }
+    groups[key].items.push(item)
+  })
+
+  const keys = Object.keys(groups)
+
+  const mediaTypeChips =
+    '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">' +
+      '<span style="font-weight:700;font-size:0.85rem;color:var(--dim)">Format:</span>' +
+      '<button class="fchip ' + (mediaTypeFilter === 'all' ? 'on' : '') + '" onclick="setMediaTypeFilter(\'all\')">' +
+        '📂 All Formats <span class="fchip-c">' + countAll + '</span></button>' +
+      '<button class="fchip ' + (mediaTypeFilter === 'video' ? 'on' : '') + '" onclick="setMediaTypeFilter(\'video\')">' +
+        '🎬 Videos / Shorts <span class="fchip-c">' + countVideos + '</span></button>' +
+      '<button class="fchip ' + (mediaTypeFilter === 'image' ? 'on' : '') + '" onclick="setMediaTypeFilter(\'image\')">' +
+        '🖼️ Images <span class="fchip-c">' + countImages + '</span></button>' +
+    '</div>'
+
+  const accountChips =
+    '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
+      '<span style="font-weight:700;font-size:0.85rem;color:var(--dim)">Account:</span>' +
+      '<button class="fchip ' + (qFilter === 'all' ? 'on' : '') + '" onclick="setQFilter(\'all\')">' +
+        'All Accounts <span class="fchip-c">' + filteredQ.length + '</span></button>' +
+      keys.map(k => {
+        const g = groups[k]
+        return '<button class="fchip ' + (qFilter === k ? 'on' : '') + '" onclick="setQFilter(\'' + k + '\')">' +
+          '📌 ' + esc(g.title) + ' <span class="fchip-c">' + g.items.length + '</span></button>'
+      }).join('') +
+    '</div>'
+
+  const nextFiltersHtml = mediaTypeChips + accountChips
+  if (filters._lastHtml !== nextFiltersHtml) {
+    filters._lastHtml = nextFiltersHtml
+    filters.innerHTML = nextFiltersHtml
+  }
+
+  const selectedCount = selectedQueuePaths.size
+  const selectedVideos = [...selectedQueuePaths].filter(p => {
+    const it = q.find(i => i.fullPath === p)
+    return it && it.kind === 'video'
+  }).length
+  const selectedImages = selectedCount - selectedVideos
+
+  const bulkBar =
+    '<div class="card mb" style="padding:10px 14px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.08);margin-bottom:14px">' +
+      '<div class="spread" style="flex-wrap:wrap;gap:10px">' +
+        '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+          '<span style="font-weight:700;font-size:0.85rem">Bulk Select:</span>' +
+          '<button class="btn xs" onclick="selectAllQueue(true)" title="Select all items in view">☑️ Select All</button>' +
+          '<button class="btn xs" onclick="selectQueueByType(\'video\')" title="Select all video files in view">🎬 Select All Videos (' + countVideos + ')</button>' +
+          '<button class="btn xs" onclick="selectQueueByType(\'image\')" title="Select all image files in view">🖼️ Select All Images (' + countImages + ')</button>' +
+          (selectedCount > 0 ? '<button class="btn xs" onclick="selectAllQueue(false)">⬜ Deselect</button>' : '') +
+          (selectedCount > 0 ? '<span class="tag p" style="font-weight:700;margin-left:4px">✓ ' + selectedCount + ' selected (' + selectedVideos + ' vids, ' + selectedImages + ' imgs)</span>' : '') +
+        '</div>' +
+        '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+          (selectedCount > 0 ?
+            '<button class="btn sm go" onclick="bulkPinSelected()">🚀 Pin Selected (' + selectedCount + ')</button>' +
+            '<button class="btn sm ai" onclick="bulkAiSelected()">✨ Generate AI for Selected (' + selectedCount + ')</button>' +
+            '<button class="btn sm dan" onclick="bulkSkipSelected()">↷ Skip Selected</button>'
+            :
+            '<button class="btn sm go" onclick="pinAllVideos()" title="1-Click: Pin all queued videos/shorts">🎬 Pin All Videos (' + countVideos + ')</button>' +
+            '<button class="btn sm pri" onclick="pinAllImages()" title="1-Click: Pin all queued images">🖼️ Pin All Images (' + countImages + ')</button>'
+          ) +
+        '</div>' +
+      '</div>' +
+    '</div>'
+
+  const visibleCards = keys.filter(k => qFilter === 'all' || qFilter === k).map(k => {
+    const g = groups[k]
+    const allGroupSelected = g.items.length > 0 && g.items.every(item => selectedQueuePaths.has(item.fullPath))
+    const rows = g.items.map(item => queueRow(item)).join('')
+    return '<div class="card mb"><div class="card-h">' +
+      '<div class="card-t">📌 ' + esc(g.title) + (g.slot != null ? ' <span class="tag mu">Slot #' + g.slot + '</span>' : '') + '</div>' +
+      '<div class="row"><span class="tag p">' + g.items.length + ' pins waiting</span>' +
+      (g.slot != null ? '<button class="btn xs" onclick="openAccFolder(\'pinterest\',' + g.slot + ')">📂 Open</button>' : '') +
+      '</div></div><div class="scroll-x"><table class="tbl"><thead><tr>' +
+      '<th style="width:36px;text-align:center"><input type="checkbox" title="Select all in this account" ' + (allGroupSelected ? 'checked' : '') + ' onchange="toggleGroupSelect(\'' + k + '\', this.checked)"></th>' +
+      '<th style="width:46px">Preview</th><th>File &amp; Format</th><th>Caption Status</th><th>Board &amp; Title</th><th>Size</th><th>Quick Action</th>' +
+      '</tr></thead><tbody>' + rows + '</tbody></table></div></div>'
+  }).join('')
+
+  const nextListHtml = bulkBar + (visibleCards || '<div class="empty">No pins matching the current filter.</div>')
+  if (list._lastHtml !== nextListHtml) {
+    list._lastHtml = nextListHtml
+    list.innerHTML = nextListHtml
+  }
+}
+
+function queueRow(item) {
+  const enc = encodeURIComponent(JSON.stringify(item))
+  const isVideo = item.kind === 'video'
+  const isSelected = selectedQueuePaths.has(item.fullPath)
+  const thumb = isVideo
+    ? '<div class="thumb thumb-ph" title="Video Pin / Short">🎬</div>'
+    : '<img class="thumb" loading="lazy" alt="" src="/api/preview?path=' + encodeURIComponent(item.fullPath) + '">'
+
+  const meta = item.meta || {}
+  let capTag = item.hasMeta
+    ? '<span class="tag ok">✓ Ready</span>'
+    : (item.aiWill === false ? '<span class="tag mu">📄 File Name</span>' : '<span class="tag ai">✨ AI Ready</span>')
+
+  if (meta.aiLabel !== false) capTag += ' <span class="tag warn" title="Pinterest AI Label enabled">🏷️ AI</span>'
+
+  let detail = meta.board
+    ? '<span class="tag p">' + esc(meta.board) + '</span>'
+    : '<span style="color:var(--mu);font-size:.78rem">Rotation picks board</span>'
+
+  if (meta.title) detail += '<div class="fname" style="margin-top:2px">' + esc(meta.title) + '</div>'
+  if (meta.altText) detail += '<div class="fpath" style="color:var(--mu)">Alt: ' + esc(meta.altText) + '</div>'
+
+  const kindBadge = isVideo
+    ? '<span class="tag ok" style="font-size:0.7rem;margin-left:6px;padding:2px 6px">🎬 Video/Short</span>'
+    : '<span class="tag p" style="font-size:0.7rem;margin-left:6px;padding:2px 6px">🖼️ Image</span>'
+
+  const folderBadge = item.folderName
+    ? '<span class="tag mu" style="font-size:0.7rem;margin-right:4px">' + esc(item.folderName) + '</span>'
+    : ''
+
+  return '<tr style="' + (isSelected ? 'background:rgba(230,0,35,0.06)' : '') + '">' +
+    '<td style="text-align:center"><input type="checkbox" ' + (isSelected ? 'checked' : '') + ' onchange="toggleItemSelect(\'' + encodeURIComponent(item.fullPath) + '\', this.checked)"></td>' +
+    '<td>' + thumb + '</td>' +
+    '<td><div class="fname" title="' + esc(item.file) + '">' + esc(item.file) + kindBadge + '</div>' +
+    '<div class="fpath">' + folderBadge + esc(item.assignedAccount || '') + '</div></td>' +
+    '<td>' + capTag + '</td><td>' + detail + '</td>' +
+    '<td style="color:var(--mu);font-size:.78rem">' + item.sizeKB + ' KB</td>' +
+    '<td><div class="row" style="justify-content:flex-end;gap:6px">' +
+      '<button class="btn xs go" title="Instant Pin to Pinterest" onclick="pinNow(\'' + encodeURIComponent(item.fullPath) + '\')">📌 Pin Now</button>' +
+      '<button class="btn xs" onclick="openMeta(\'' + enc + '\')">✏️ Edit</button>' +
+      '<button class="btn xs ai" title="Write SEO details with AI" onclick="genOne(\'' + item.platform + '\',\'' + encodeURIComponent(item.file) + '\')">✨ AI</button>' +
+      '<button class="btn xs dan" title="Move to Skipped" onclick="skip(\'' + encodeURIComponent(item.fullPath) + '\')">↷</button>' +
+    '</div></td></tr>'
+}
+
+function setQFilter(k) { qFilter = k; renderQueue() }
+function setMediaTypeFilter(type) { mediaTypeFilter = type; renderQueue() }
+
+function toggleItemSelect(encPath, checked) {
+  const p = decodeURIComponent(encPath)
+  if (checked) selectedQueuePaths.add(p)
+  else selectedQueuePaths.delete(p)
+  renderQueue()
+}
+
+function toggleGroupSelect(groupKey, checked) {
+  const q = state.folderQueue || []
+  const items = q.filter(i => {
+    if (mediaTypeFilter !== 'all' && i.kind !== mediaTypeFilter) return false
+    const slotKey = i.assignedSlot != null ? 'pinterest-' + i.assignedSlot : 'shared'
+    return slotKey === groupKey
+  })
+  items.forEach(i => {
+    if (checked) selectedQueuePaths.add(i.fullPath)
+    else selectedQueuePaths.delete(i.fullPath)
+  })
+  renderQueue()
+}
+
+function selectAllQueue(select) {
+  if (!select) {
+    selectedQueuePaths.clear()
+  } else {
+    const q = state.folderQueue || []
+    q.forEach(i => {
+      if (mediaTypeFilter === 'all' || i.kind === mediaTypeFilter) {
+        if (qFilter === 'all' || (i.assignedSlot != null ? 'pinterest-' + i.assignedSlot : 'shared') === qFilter) {
+          selectedQueuePaths.add(i.fullPath)
+        }
+      }
+    })
+  }
+  renderQueue()
+}
+
+function selectQueueByType(kind) {
+  selectedQueuePaths.clear()
+  const q = state.folderQueue || []
+  q.forEach(i => {
+    if (i.kind === kind) {
+      if (qFilter === 'all' || (i.assignedSlot != null ? 'pinterest-' + i.assignedSlot : 'shared') === qFilter) {
+        selectedQueuePaths.add(i.fullPath)
+      }
+    }
+  })
+  renderQueue()
+}
+
+async function bulkPinSelected() {
+  if (!selectedQueuePaths.size) return
+  if (state.running) { toast('Another operation is already running.', 'bad'); return }
+  const paths = [...selectedQueuePaths]
+  toast('Starting Bulk Pin publication for ' + paths.length + ' selected items…', 'info')
+  await post('/api/run', { onlyPaths: paths, dryRun: false })
+  selectedQueuePaths.clear()
+  renderQueue()
+}
+
+async function bulkAiSelected() {
+  if (!selectedQueuePaths.size) return
+  const paths = [...selectedQueuePaths]
+  toast('Generating AI captions for ' + paths.length + ' selected items…', 'info')
+  let done = 0
+  for (const p of paths) {
+    try {
+      await post('/api/generate-caption', { fullPath: p, saveSidecar: true })
+      done++
+    } catch {}
+  }
+  toast('✓ AI generated for ' + done + ' items!', 'ok')
+  refresh()
+}
+
+async function bulkSkipSelected() {
+  if (!selectedQueuePaths.size) return
+  const paths = [...selectedQueuePaths]
+  if (!confirm('Move ' + paths.length + ' selected items to Skipped?')) return
+  for (const p of paths) {
+    await post('/api/skip', { path: p })
+  }
+  selectedQueuePaths.clear()
+  toast('✓ ' + paths.length + ' items moved to Skipped.', 'ok')
+  refresh()
+}
+
+async function pinAllVideos() {
+  if (state.running) { toast('Another operation is already running.', 'bad'); return }
+  toast('Starting publication for ALL queued Videos/Shorts…', 'info')
+  await post('/api/run', { mediaFilter: 'video', dryRun: false })
+}
+
+async function pinAllImages() {
+  if (state.running) { toast('Another operation is already running.', 'bad'); return }
+  toast('Starting publication for ALL queued Images…', 'info')
+  await post('/api/run', { mediaFilter: 'image', dryRun: false })
+}
+
+function renderChart() {
+  const days = (state.analytics && state.analytics.last30Days) || []
+  const box = $('chart')
+  if (!days.length) { box.innerHTML = ''; return }
+  const max = Math.max(1, ...days.map(d => d.count || 0))
+  const total = days.reduce((sum, d) => sum + (d.count || 0), 0)
+  $('chartLbl').textContent = total + ' pins published'
+  box.innerHTML = days.map(d => {
+    const h = Math.round((d.count / max) * 100)
+    return '<div class="cbar" style="height:' + Math.max(4, h) + '%" title="' + d.date + ': ' + d.count + ' pins"></div>'
+  }).join('')
+}
+
+function renderProgress() {
+  const all = (state.slots && state.slots.pinterest) || []
+  const auto = state.automation || {}
+  const baseCap = auto.dailyCapPerAccount || 10
+  const box = $('progList')
+  if (!all.length) { box.innerHTML = '<div class="empty">No accounts logged in</div>'; return }
+  box.innerHTML = all.map(s => {
+    const warmup = s.warmup || {}
+    const cap = (auto.warmupMode !== false && warmup.safeDailyCap) ? Math.min(baseCap, warmup.safeDailyCap) : baseCap
+    const pct = Math.min(100, Math.round((s.postedToday / cap) * 100))
+    const isOpen = Boolean(s.browserOpen)
+    return '<div style="margin-bottom:12px;padding:8px 10px;background:rgba(255,255,255,.025);border:1px solid var(--line2);border-radius:8px">' +
+      '<div class="spread mb" style="font-size:.82rem;gap:6px;flex-wrap:wrap">' +
+        '<div><b>#' + s.slot + ' ' + (s.username ? '@' + esc(s.username) : 'Account #' + s.slot) + '</b> ' +
+        (isOpen ? '<span class="tag ok" style="font-size:.68rem">● Open</span> ' : '') +
+        '<span class="tag ' + (s.postedToday >= cap ? 'warn' : 'ok') + '">' + s.postedToday + ' / ' + cap + '</span></div>' +
+        '<div class="row" style="gap:4px">' +
+          '<button class="btn xs pri" onclick="openAccountBrowser(\'pinterest\',' + s.slot + ',\'profile\')" title="Open logged-in Profile & Pins">🔍 Profile</button>' +
+          '<button class="btn xs go" onclick="openAccountBrowser(\'pinterest\',' + s.slot + ',\'analytics\')" title="Open logged-in Business Hub & Analytics">📊 Analytics</button>' +
+          '<button class="btn xs" onclick="openAccountBrowser(\'pinterest\',' + s.slot + ',\'feed\')" title="Open logged-in Home Feed">🏠 Feed</button>' +
+          (isOpen ? '<button class="btn xs dan" onclick="closeAccountBrowser(\'pinterest\',' + s.slot + ')">✕</button>' : '') +
+        '</div>' +
+      '</div>' +
+      '<div style="height:6px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden">' +
+      '<div style="height:100%;width:' + pct + '%;background:linear-gradient(90deg,var(--p),#ff4d6d);border-radius:99px"></div></div>' +
+      '</div>'
+  }).join('')
+}
+
+function renderSchedule() {
+  const auto = state.automation || {}
+  checkIfIdle('autoStart', auto.autoStart === true)
+  checkIfIdle('realPosting', auto.realPosting !== false)
+  checkIfIdle('visibleBrowser', auto.visibleBrowser === true)
+  updateBrowserModeBtn()
+  checkIfIdle('warmupMode', auto.warmupMode !== false)
+  checkIfIdle('prePostWarmup', auto.prePostWarmup !== false)
+  checkIfIdle('postPublishCooldown', auto.postPublishCooldown !== false)
+  checkIfIdle('shuffleAccountOrder', auto.shuffleAccountOrder !== false)
+  checkIfIdle('commentEnabled', auto.commentEnabled === true)
+  checkIfIdle('humanTyping', auto.humanTyping !== false)
+  checkIfIdle('scheduleJitter', auto.scheduleJitter !== false)
+
+  const wMins = auto.warmupMinutes || Math.max(1, Math.round((auto.warmupDuration || 300) / 60))
+  setIfIdle('warmupMinutes', wMins)
+  setIfIdle('accWarmupMins', wMins)
+  updateWarmupPills(wMins)
+
+  const preMins = auto.prePostMinutes || Math.max(1, Math.round((auto.prePostDuration || 300) / 60))
+  setIfIdle('prePostMinutes', preMins)
+  updatePrePostPills(preMins)
+
+  const gap = auto.gapAfterPost !== undefined ? auto.gapAfterPost : 2
+  setIfIdle('gapAfterPost', gap)
+  setIfIdle('gapAfterPostSchedule', gap)
+  updateGapPills(gap)
+
+  setIfIdle('dailyCap', auto.dailyCapPerAccount || 10)
+  setIfIdle('postsPerAcc', auto.postsPerAccountPerRound || 1)
+  setIfIdle('minGap', auto.minGap || 12)
+  setIfIdle('maxGap', auto.maxGap || 18)
+  setIfIdle('clickMin', auto.clickDelayMin || 4)
+  setIfIdle('clickMax', auto.clickDelayMax || 6)
+  setIfIdle('hardStop', auto.hardStop || '09:30')
+
+  const scrSelects = [$('warmupDisplayScreen'), $('accWarmupScreen')].filter(Boolean)
+  if (scrSelects.length && state.screens && state.screens.length) {
+    const curVal = auto.warmupDisplayScreen || 'auto'
+    let opts = '<option value="auto"' + (curVal === 'auto' ? ' selected' : '') + '>Auto (Smart Fit Best Monitor)</option>'
+    for (const sc of state.screens) {
+      opts += '<option value="' + esc(sc.id) + '"' + (curVal === sc.id ? ' selected' : '') + '>' + esc(sc.name) + '</option>'
+    }
+    if (state.screens.length >= 2) {
+      opts += '<option value="dual"' + (curVal === 'dual' ? ' selected' : '') + '>Dual Monitors (Split across Screen 1 & 2)</option>'
+    }
+    scrSelects.forEach(sel => {
+      if (document.activeElement !== sel && sel._lastHtml !== opts) {
+        sel._lastHtml = opts
+        sel.innerHTML = opts
+      }
+    })
+  }
+
+  const tg = $('timeGrid')
+  const times = auto.postTimes || ['19:30', '23:00', '03:00']
+  const tgHtml = times.map((t, idx) => {
+    return '<div class="row" style="gap:4px">' +
+      '<input class="inp" type="text" value="' + esc(t) + '" style="width:90px" onchange="saveSchedule()">' +
+      '<button class="btn xs dan" onclick="removeTime(' + idx + ')">✕</button></div>'
+  }).join('')
+  if (tg && !tg.contains(document.activeElement) && tg._lastHtml !== tgHtml) {
+    tg._lastHtml = tgHtml
+    tg.innerHTML = tgHtml
+  }
+}
+
+function addTime() {
+  const auto = state.automation || {}
+  const times = [...(auto.postTimes || []), '12:00']
+  saveSchedulePayload({ postTimes: times })
+}
+
+function removeTime(idx) {
+  const auto = state.automation || {}
+  const times = (auto.postTimes || []).filter((_, i) => i !== idx)
+  saveSchedulePayload({ postTimes: times.length ? times : ['19:30'] })
+}
+
+function spreadTimes() {
+  saveSchedulePayload({ postTimes: ['19:30', '22:30', '02:00'] })
+}
+
+async function saveSchedule(notify) {
+  const auto = state.automation || {}
+  const timeInputs = Array.from(document.querySelectorAll('#timeGrid input'))
+  const times = timeInputs.length
+    ? timeInputs.map(e => e.value.trim()).filter(Boolean)
+    : (Array.isArray(auto.postTimes) ? auto.postTimes : [])
+  const wMins = Math.max(1, num('warmupMinutes', num('accWarmupMins', auto.warmupMinutes || 5)))
+  const preMins = Math.max(1, num('prePostMinutes', auto.prePostMinutes || 2))
+  const gap = Math.max(0, num('gapAfterPostSchedule', num('gapAfterPost', auto.gapAfterPost !== undefined ? auto.gapAfterPost : 2)))
+  await saveSchedulePayload({
+    autoStart: $('autoStart') ? chk('autoStart') : Boolean(auto.autoStart),
+    postTimes: times.length ? times : undefined,
+    roundsToday: times.length || auto.roundsToday || 1,
+    postsPerAccountPerRound: Math.max(1, num('postsPerAcc', auto.postsPerAccountPerRound || 1)),
+    dailyCapPerAccount: Math.max(1, num('dailyCap', auto.dailyCapPerAccount || 10)),
+    minGap: Math.max(1, num('minGap', auto.minGap || 12)),
+    maxGap: Math.max(1, num('maxGap', auto.maxGap || 18)),
+    gapAfterPost: gap,
+    hardStop: val('hardStop') || auto.hardStop || '09:30',
+    clickDelayMin: Math.max(0, num('clickMin', auto.clickDelayMin ?? 4)),
+    clickDelayMax: Math.max(0, num('clickMax', auto.clickDelayMax ?? 6)),
+    realPosting: $('realPosting') ? chk('realPosting') : (auto.realPosting !== false),
+    visibleBrowser: $('visibleBrowser') ? chk('visibleBrowser') : Boolean(auto.visibleBrowser),
+    warmupMode: $('warmupMode') ? chk('warmupMode') : (auto.warmupMode !== false),
+    prePostWarmup: $('prePostWarmup') ? chk('prePostWarmup') : (auto.prePostWarmup !== false),
+    postPublishCooldown: $('postPublishCooldown') ? chk('postPublishCooldown') : (auto.postPublishCooldown !== false),
+    shuffleAccountOrder: $('shuffleAccountOrder') ? chk('shuffleAccountOrder') : (auto.shuffleAccountOrder !== false),
+    commentEnabled: $('commentEnabled') ? chk('commentEnabled') : Boolean(auto.commentEnabled),
+    warmupMinutes: wMins,
+    warmupDuration: wMins * 60,
+    prePostMinutes: preMins,
+    prePostDuration: preMins * 60,
+    humanTyping: $('humanTyping') ? chk('humanTyping') : (auto.humanTyping !== false),
+    scheduleJitter: $('scheduleJitter') ? chk('scheduleJitter') : (auto.scheduleJitter !== false),
+    warmupDisplayScreen: val('accWarmupScreen') || val('warmupDisplayScreen') || auto.warmupDisplayScreen || 'auto',
+  }, notify)
+}
+
+async function saveSchedulePayload(payload, notify) {
+  const res = await post('/api/run-settings', payload)
+  if (res && res.ok) {
+    state.automation = res.automation
+    renderSchedule(); renderPills(); renderStats(); renderRunControls()
+    if (notify) toast('Schedule saved successfully', 'ok')
+  }
+}
+
+function setAiProvider(provider, skipStatusUpdate) {
+  const prov = provider === 'openrouter' ? 'openrouter' : 'gemini'
+  const inp = $('aiProvider')
+  if (inp) inp.value = prov
+  const gemBox = $('aiGeminiBox')
+  const orBox = $('aiOpenRouterBox')
+  const btnGem = $('btnProvGemini')
+  const btnOr = $('btnProvOpenRouter')
+  if (gemBox) gemBox.style.display = prov === 'gemini' ? 'block' : 'none'
+  if (orBox) orBox.style.display = prov === 'openrouter' ? 'block' : 'none'
+  if (btnGem) {
+    btnGem.style.border = prov === 'gemini' ? '1.5px solid #10b981' : ''
+    btnGem.style.background = prov === 'gemini' ? 'rgba(16,185,129,.18)' : ''
+    btnGem.style.color = prov === 'gemini' ? '#fff' : ''
+    btnGem.style.fontWeight = prov === 'gemini' ? '800' : '600'
+  }
+  if (btnOr) {
+    btnOr.style.border = prov === 'openrouter' ? '1.5px solid #3b82f6' : ''
+    btnOr.style.background = prov === 'openrouter' ? 'rgba(59,130,246,.2)' : ''
+    btnOr.style.color = prov === 'openrouter' ? '#fff' : ''
+    btnOr.style.fontWeight = prov === 'openrouter' ? '800' : '600'
+  }
+  if (!skipStatusUpdate) updateAiStatusBanner()
+}
+
+function updateAiStatusBanner() {
+  const auto = state.automation || {}
+  const prov = ($('aiProvider')?.value || auto.aiProvider || 'gemini').toLowerCase()
+  const useAiOn = $('aiUse') ? $('aiUse').checked : (auto.useAi !== false)
+  const orVal = ($('aiOr')?.value ?? auto.openRouterKey ?? '').trim()
+  const gemVal = ($('aiKeys')?.value ?? auto.geminiApiKeys ?? '').trim()
+  const hasOr = orVal.startsWith('sk-or-')
+  const rawGemEntries = gemVal.split(/[\n,;]+/).map(k => k.trim()).filter(Boolean)
+  const validGemKeys = rawGemEntries.filter(k => /^AIza[0-9A-Za-z_-]{25,}$/.test(k))
+  const invalidGemKeys = rawGemEntries.filter(k => !/^AIza[0-9A-Za-z_-]{25,}$/.test(k))
+  const gemModel = $('aiGeminiModel')?.value || auto.geminiModel || 'gemini-2.5-flash'
+
+  let msg
+  if (!useAiOn) {
+    msg = '✨ <b>Built-in Free Niche SEO Copywriter Active ($0):</b> Writes unique, anti-cliché titles, natural search descriptions, and varied Alt-Text locally without API keys.'
+  } else if (prov === 'gemini') {
+    if (validGemKeys.length) {
+      msg = '✅ <b>Free Google Gemini Active:</b> Model <b>' + esc(gemModel) + '</b> · ' + validGemKeys.length + ' valid <code>AIza...</code> key(s) ready.'
+    } else if (invalidGemKeys.length) {
+      msg = '⚠️ <b>Invalid Gemini Key Format Detected:</b> Google AI Studio keys must start with <code>AIzaSy...</code> (not OAuth tokens). Currently using the <b>Built-in Free Niche SEO Copywriter ($0, zero clichés)</b> until you paste a valid <a href="https://aistudio.google.com/apikey" target="_blank" style="color:#34d399">AIzaSy... key</a>.'
+    } else {
+      msg = '✨ <b>Built-in Free Niche SEO Copywriter Ready ($0):</b> Works automatically with zero API keys! Optional: paste a free <code>AIzaSy...</code> key from <a href="https://aistudio.google.com/apikey" target="_blank" style="color:#34d399">Google AI Studio</a> for multimodal vision.'
+    }
+  } else if (hasOr) {
+    msg = '✅ <b>OpenRouter Active (Paid):</b> Primary model <b>' + esc($('aiPrimaryModel')?.value || auto.primaryModel || 'openai/gpt-4o') +
+      '</b> · Fallback: <b>' + esc($('aiSecondaryModel')?.value || auto.secondaryModel || 'openai/gpt-4o-mini') + '</b>.'
+  } else {
+    msg = '⚠ No OpenRouter API key saved. Switch to <b>Google AI Studio (Gemini FREE)</b> above or use the built-in $0 SEO Engine.'
+  }
+  if ($('aiStatus')) $('aiStatus').innerHTML = msg
+}
+
+function renderAi() {
+  const auto = state.automation || {}
+  setIfIdle('aiOr', auto.openRouterKey || '')
+  setIfIdle('aiKeys', auto.geminiApiKeys || '')
+  setIfIdle('aiTags', auto.hashtagPool || '')
+  setIfIdle('aiLink', auto.defaultLink || '')
+  setIfIdle('aiPrompt', auto.masterPrompt || '')
+  setIfIdle('aiKeywordPool', auto.keywordPool || '')
+  checkIfIdle('aiUse', auto.useAi === true)
+  checkIfIdle('aiLabel', auto.defaultAiLabel !== false)
+
+  const gm = $('aiGeminiModel')
+  if (gm && auto.geminiModel && document.activeElement !== gm) gm.value = auto.geminiModel
+  const pm = $('aiPrimaryModel')
+  if (pm && auto.primaryModel && document.activeElement !== pm) pm.value = auto.primaryModel
+  const sm = $('aiSecondaryModel')
+  if (sm && auto.secondaryModel && document.activeElement !== sm) sm.value = auto.secondaryModel
+
+  const activeProv = auto.aiProvider || (String(auto.geminiApiKeys || '').trim().length > 10 ? 'gemini' : (String(auto.openRouterKey || '').trim().length > 10 ? 'openrouter' : 'gemini'))
+  setAiProvider(activeProv, true)
+  updateAiStatusBanner()
+}
+
+async function saveAi() {
+  const aiProvider = val('aiProvider') || 'gemini'
+  const res = await post('/api/ai-settings', {
+    aiProvider,
+    geminiModel: val('aiGeminiModel') || 'gemini-2.5-flash',
+    openRouterKey: val('aiOr').trim(),
+    primaryModel: val('aiPrimaryModel'),
+    secondaryModel: val('aiSecondaryModel'),
+    geminiApiKeys: val('aiKeys').trim(),
+    keywordPool: val('aiKeywordPool').trim(),
+    hashtagPool: val('aiTags').trim(),
+    defaultLink: val('aiLink').trim(),
+    masterPrompt: val('aiPrompt').trim(),
+    useAi: chk('aiUse'),
+    defaultAiLabel: chk('aiLabel'),
+  })
+  if (res && res.ok) {
+    state.automation = res.automation
+    renderAi()
+    toast('AI settings saved (' + (aiProvider === 'gemini' ? 'Free Google Gemini' : 'OpenRouter') + ')', 'ok')
+  }
+}
+
+async function testAi() {
+  const aiProvider = val('aiProvider') || 'gemini'
+  toast('Running live AI test with ' + (aiProvider === 'gemini' ? 'Free Google Gemini' : 'OpenRouter') + '…', 'info')
+  const res = await post('/api/test-ai', {
+    aiProvider,
+    geminiModel: val('aiGeminiModel') || 'gemini-2.5-flash',
+    geminiApiKeys: val('aiKeys').trim(),
+    openRouterKey: val('aiOr').trim(),
+    primaryModel: val('aiPrimaryModel'),
+    secondaryModel: val('aiSecondaryModel'),
+    keywordPool: val('aiKeywordPool').trim(),
+    masterPrompt: val('aiPrompt').trim(),
+    sampleName: 'Cozy Modern Living Room Aesthetic Decor 2026.jpg',
+  })
+  if (res && res.ok && res.result) {
+    const r = res.result
+    $('aiTestOutput').style.display = 'block'
+    $('testSourceTag').textContent = r.source || (aiProvider === 'gemini' ? 'Gemini' : 'OpenRouter')
+    $('testTitle').textContent = r.title || '—'
+    $('testDesc').textContent = r.description || '—'
+    $('testAlt').textContent = r.altText || '—'
+    $('testTags').textContent = r.hashtags || '—'
+    toast('AI Test Generated Successfully via ' + (r.source || aiProvider) + '!', 'ok')
+  } else {
+    toast('AI Test failed: ' + (res?.error || 'Check your API key'), 'bad')
+  }
+}
+
+async function pinNow(fullPath) {
+  if (state.running) { toast('Another operation is already running.', 'bad'); return }
+  toast('Initiating 1-Click Pin publication…', 'info')
+  await post('/api/run', { onlyPath: decodeURIComponent(fullPath), dryRun: false })
+}
+
+function toggleMask(id, btn) {
+  const el = $(id)
+  if (!el) return
+  const masked = el.classList.toggle('mask')
+  btn.textContent = masked ? '👁 Show' : '🔒 Hide'
+}
+
+/* ── Boards ─────────────────────────────────── */
+async function loadBoards() {
+  const res = await api('/api/boards')
+  if (res && res.ok) { boardsData = res; renderBoards() }
+}
+
+function renderBoards() {
+  const auto = state.automation || {}
+  checkIfIdle('autoCreateBoards', auto.autoCreateBoards !== false)
+  const sel = $('boardStrategy')
+  if (sel && auto.boardStrategy) sel.value = auto.boardStrategy
+
+  const container = $('boardsContainer')
+  const accounts = boardsData.accounts || []
+  if (!accounts.length) {
+    container.innerHTML = '<div class="empty">No Pinterest accounts connected yet.</div>'
+    return
+  }
+
+  const bKeys = auto.boardKeywords || {}
+  const accKeys = auto.accountKeywords || {}
+
+  const nextBoardsHtml = accounts.map(a => {
+    const boards = a.syncedBoards || []
+    const when = a.syncedAt ? dhaka(a.syncedAt) : 'Never synced'
+    const accKeyVal = accKeys['pinterest-' + a.slot] || ''
+
+    const accFromState = ((state.slots && state.slots.pinterest) || []).find(s => Number(s.slot) === Number(a.slot)) || {}
+    const displayName = a.displayName || accFromState.displayName || ('Account #' + a.slot)
+    const username = a.username || accFromState.username || ''
+    const avatarUrl = a.avatarUrl || accFromState.avatarUrl || null
+    const initial = (displayName || username || ('#' + a.slot)).trim().charAt(0).toUpperCase()
+    const avatarHtml = avatarUrl
+      ? '<img class="av-img" src="' + esc(avatarUrl) + '" alt="' + esc(username) + '" style="width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--border)" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'grid\'"><div class="av-fallback" style="display:none;width:42px;height:42px;font-size:1.1rem">' + esc(initial) + '</div>'
+      : '<div class="av-fallback" style="width:42px;height:42px;font-size:1.1rem">' + esc(initial) + '</div>'
+
+    const totalPins = a.totalPins != null ? a.totalPins : (a.boardDetails || []).reduce((sum, b) => sum + (Number(b.pinCount) || 0), 0)
+
+    let rootWarningsHtml = ''
+    if (a.rootWarnings && a.rootWarnings.length) {
+      rootWarningsHtml = '<div class="note warn" style="margin:10px 0;padding:8px 12px;background:rgba(255,165,0,0.06);border:1px solid rgba(255,165,0,0.3);border-radius:6px">' +
+        '<b>⚠️ Root File Warning (' + a.rootWarnings.length + '):</b> Media detected in Images/Videos root without a board subfolder. These files are skipped from posting until moved into a board subfolder!' +
+        '<ul style="margin:4px 0 0 16px;font-size:0.75rem">' +
+          a.rootWarnings.map(w => '<li>' + esc(w) + '</li>').join('') +
+        '</ul>' +
+      '</div>'
+    }
+
+    let folderTreeHtml = ''
+    if (a.folderTree && a.folderTree.boards && a.folderTree.boards.length) {
+      folderTreeHtml = '<div style="margin: 10px 0; padding: 10px 14px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.07); border-radius: 8px">' +
+        '<div style="font-weight:700;font-size:0.85rem;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between">' +
+          '<span>📁 Upload Queue Subfolders on Disk</span>' +
+          '<span style="font-size:0.75rem;color:var(--dim)">' + esc(a.folderTree.accountDir ? a.folderTree.accountDir.split('\\').pop() : '') + '</span>' +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(240px, 1fr));gap:6px;font-size:0.75rem">' +
+          a.folderTree.boards.filter(bt => bt.status !== 'inactive').map(bt => '<div style="padding:6px 10px;background:rgba(255,255,255,0.03);border-radius:6px;display:flex;justify-content:space-between;align-items:center">' +
+            '<span style="font-weight:600">📌 ' + esc(bt.name) + '</span>' +
+            '<span style="color:var(--dim)">' + bt.imagesCount + ' img · ' + bt.videosCount + ' vid</span>' +
+          '</div>').join('') +
+        '</div>' +
+      '</div>'
+    }
+
+    let boardsHtml = ''
+    if (boards.length) {
+      boardsHtml = boards.map(b => {
+        const bName = typeof b === 'string' ? b : (b.name || '')
+        const detail = (a.boardDetails || []).find(d => d.name.toLowerCase() === bName.toLowerCase()) || (typeof b === 'object' ? b : null)
+        const pinCount = detail && typeof detail.pinCount === 'number' ? detail.pinCount : 0
+        const boardUrl = detail && detail.url ? detail.url : (username ? 'https://www.pinterest.com/' + username + '/' + bName.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '/' : null)
+        const currentVal = bKeys[bName] || ''
+        const inputId = 'bKey_' + a.slot + '_' + encodeURIComponent(bName).replace(/[^a-zA-Z0-9_]/g, '_')
+        const allowedTopics = (detail && Array.isArray(detail.allowedTagTopics))
+          ? detail.allowedTagTopics
+          : (((boardsData.allowedTagTopics && (boardsData.allowedTagTopics[String(a.slot)] || boardsData.allowedTagTopics['pinterest-' + a.slot])) || {})[bName] || [])
+        const hasAllowed = Array.isArray(allowedTopics) && allowedTopics.length > 0
+        const tagTopicBadge = hasAllowed
+          ? '<span class="tag ok" style="font-size:0.75rem;padding:2px 8px" title="' + esc(allowedTopics.join(', ')) + '">🎯 ' + allowedTopics.length + ' Allowed Topic' + (allowedTopics.length === 1 ? '' : 's') + '</span>'
+          : '<span class="tag ai" style="font-size:0.75rem;padding:2px 8px" title="Automatically matches sidecar/AI topics against live Pinterest suggestions">✨ Auto-Match Topics</span>'
+
+        const isMissingFolder = (a.missingBoardFolders && (((a.missingBoardFolders.missingImages || []).includes(bName)) || ((a.missingBoardFolders.missingVideos || []).includes(bName))))
+        const folderBadge = isMissingFolder
+          ? '<span class="tag warn" style="font-size:0.75rem;padding:2px 8px" title="Images or Videos subfolder missing on disk">⚠️ Missing Folder</span>'
+          : '<span class="tag ok" style="font-size:0.75rem;padding:2px 8px" title="Images & Videos subfolders ready on disk">📁 Folders Ready</span>'
+
+        const allowedListHtml = hasAllowed
+          ? '<div style="margin-top:6px;font-size:0.75rem;color:var(--dim);display:flex;align-items:center;flex-wrap:wrap;gap:4px">' +
+              '<span style="font-weight:600">Allowed Tag Topics:</span> ' +
+              allowedTopics.map(t => '<span class="tag mu" style="font-size:0.7rem;padding:1px 6px">' + esc(t) + '</span>').join('') +
+            '</div>'
+          : '<div style="margin-top:6px;font-size:0.75rem;color:var(--dim)">✨ <b>Auto Tag Topics Ready:</b> Topics from your <code>.json</code> / <code>posts.txt</code> or AI are verified live against Pinterest suggestions.</div>'
+
+        return '<div style="margin-top:10px;padding:12px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.07);border-radius:8px">' +
+          '<div class="spread">' +
+            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+              '<b>📌 ' + esc(bName) + '</b>' +
+              '<span class="tag ' + (pinCount > 0 ? 'ok' : 'mu') + '" style="font-size:0.75rem;padding:2px 8px">📌 ' + pinCount + ' pin' + (pinCount === 1 ? '' : 's') + '</span>' +
+              (boardUrl ? '<a href="' + esc(boardUrl) + '" target="_blank" rel="noopener" style="font-size:0.75rem;color:var(--pri,#e60023);text-decoration:underline;font-weight:600">Open on Pinterest ↗</a>' : '') +
+            '</div>' +
+            '<div style="display:flex;align-items:center;gap:6px">' +
+              folderBadge +
+              tagTopicBadge +
+              '<span class="tag p">Search Target Tags</span>' +
+            '</div>' +
+          '</div>' +
+          '<div style="margin-top:8px">' +
+            '<input class="inp" type="text" data-board="' + esc(bName) + '" id="' + inputId + '" placeholder="Target search keywords for this board (e.g. courtroom evidence, forensics, bodycam, law breakdown...)" value="' + esc(currentVal) + '">' +
+          '</div>' +
+          allowedListHtml +
+        '</div>'
+      }).join('')
+    } else {
+      boardsHtml = '<div class="note warn" style="margin-top:10px">No synced boards for this account yet. Click <b>"Sync Boards"</b> above to load live Pinterest boards!</div>'
+    }
+
+    let inactiveBoardsHtml = ''
+    if (a.inactiveBoards && a.inactiveBoards.length) {
+      inactiveBoardsHtml = '<div style="margin-top:16px;padding:12px;background:rgba(255,80,80,0.04);border:1px solid rgba(255,80,80,0.2);border-radius:8px">' +
+        '<div style="font-weight:700;color:#ff647c;margin-bottom:6px">🗄️ Inactive / Archived Boards (' + a.inactiveBoards.length + ')</div>' +
+        '<div class="hint" style="margin-bottom:10px">These boards were previously synced but are no longer present on Pinterest. Queue files inside their folders are ignored. Local folders and files were preserved safely.</div>' +
+        a.inactiveBoards.map(ib => {
+          const ft = a.folderTree ? (a.folderTree.boards || []).find(b => b.name.toLowerCase() === ib.name.toLowerCase()) : null
+          const fileCount = ft ? ft.totalCount : 0
+          return '<div style="padding:8px 10px;background:rgba(0,0,0,0.2);border-radius:6px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">' +
+            '<div>' +
+              '<b>📌 ' + esc(ib.name) + '</b> ' +
+              '<span class="tag mu" style="font-size:0.7rem">Archived: ' + (ib.archivedAt ? new Date(ib.archivedAt).toLocaleDateString() : 'Recently') + '</span> ' +
+              '<span class="tag ' + (fileCount > 0 ? 'warn' : 'mu') + '" style="font-size:0.7rem">' + fileCount + ' local file(s) remaining</span>' +
+            '</div>' +
+            '<div style="display:flex;gap:6px">' +
+              '<button class="btn xs" onclick="restoreBoard(' + a.slot + ', decodeURIComponent(\'' + encodeURIComponent(ib.name) + '\'))" title="Restore board if it returns on Pinterest">🔄 Restore Board</button>' +
+              '<button class="btn xs err" onclick="deleteInactiveFolder(' + a.slot + ', decodeURIComponent(\'' + encodeURIComponent(ib.name) + '\'))" title="Delete local folder for this inactive board">🗑 Delete Local Folder</button>' +
+            '</div>' +
+          '</div>'
+        }).join('') +
+      '</div>'
+    }
+
+    const isLoggedIn = a.loggedIn !== undefined ? Boolean(a.loggedIn) : Boolean(accFromState.loggedIn)
+    const statusBadge = isLoggedIn
+      ? '<span class="tag ok" style="margin-left:6px;font-size:0.72rem">✓ Verified</span>'
+      : '<span class="tag bad" style="margin-left:6px;font-size:0.72rem">Session Expired</span>'
+    const rightAction = isLoggedIn
+      ? '<div class="row" style="gap:6px">' +
+          '<button class="btn xs pri" onclick="openAccountBrowser(\'pinterest\',' + a.slot + ',\'profile\')" title="Open logged-in Profile & Pins">🔍 Audit Profile</button>' +
+          '<button class="btn xs go" onclick="openAccountBrowser(\'pinterest\',' + a.slot + ',\'analytics\')" title="Open Business Hub & Analytics">📊 Analytics</button>' +
+          '<button class="btn sm pri" id="btnSyncBoard_' + a.slot + '" onclick="syncBoards(' + a.slot + ', this)">🔄 Sync Boards</button>' +
+        '</div>'
+      : '<button class="btn sm pri" onclick="login(\'pinterest\',' + a.slot + ')"' + (state.running ? ' disabled' : '') + '>🔐 Login / Recover</button>'
+
+    return '<div class="card mb">' +
+      '<div class="card-h" style="align-items:center">' +
+        '<div style="display:flex;align-items:center;gap:12px">' +
+          avatarHtml +
+          '<div>' +
+            '<div class="card-t" style="font-size:1.05rem;font-weight:700">' +
+              esc(displayName) +
+              (username ? ' <span class="acct-handle" style="font-size:0.85rem;color:var(--dim);font-weight:500">(@' + esc(username) + ')</span>' : '') +
+              ' <span class="tag mu" style="margin-left:8px;font-size:0.75rem">Slot #' + a.slot + '</span>' +
+              statusBadge +
+            '</div>' +
+            '<div class="card-d">' +
+              (a.email || accFromState.email ? ('📧 <b style="color:#93c5fd;user-select:all">' + esc(a.email || accFromState.email) + '</b> · ') : '') +
+              'Last synced: ' + esc(when) + ' · ' + boards.length + ' board(s) (' + totalPins + ' pins) found on Pinterest</div>' +
+          '</div>' +
+        '</div>' +
+        rightAction +
+      '</div>' +
+      '<div style="margin: 12px 0 16px 0; padding: 12px; background: rgba(230,0,35,.04); border: 1px solid rgba(230,0,35,.2); border-radius: 8px">' +
+        '<div class="spread"><div><b>🏷️ Account Niche Keywords (All Boards Fallback)</b><div class="hint">The AI extracts search ideas from this pool when creating pins for this account. Zero random filler.</div></div></div>' +
+        '<div style="margin-top:8px"><input class="inp" type="text" id="accKey_' + a.slot + '" placeholder="e.g. delicious recipes, healthy meals, 30 minute dinner, meal prep ideas" value="' + esc(accKeyVal) + '"></div>' +
+      '</div>' +
+      '<div>' + rootWarningsHtml + folderTreeHtml + boardsHtml + inactiveBoardsHtml + '</div>' +
+      (boards.length ? '<div class="mt"><button class="btn pri sm" onclick="saveAccountBoardKeywords(' + a.slot + ')">💾 Save Keywords for Account #' + a.slot + '</button></div>' : '') +
+      '</div>'
+  }).join('')
+  if (!container.contains(document.activeElement) && container._lastHtml !== nextBoardsHtml) {
+    container._lastHtml = nextBoardsHtml
+    container.innerHTML = nextBoardsHtml
+  }
+}
+
+async function saveAccountBoardKeywords(slot) {
+  const acc = (boardsData.accounts || []).find(a => Number(a.slot) === Number(slot))
+  if (!acc) return
+  const boards = acc.syncedBoards || []
+  const boardKeywords = {}
+  boards.forEach(b => {
+    const inputId = 'bKey_' + slot + '_' + encodeURIComponent(b).replace(/[^a-zA-Z0-9_]/g, '_')
+    const el = $(inputId)
+    if (el) boardKeywords[b] = el.value.trim()
+  })
+
+  const accKeyEl = $('accKey_' + slot)
+  const accountKeywordPool = accKeyEl ? accKeyEl.value.trim() : ''
+
+  toast('Saving target SEO keywords for Account #' + slot + '…', 'info')
+  const res = await post('/api/board-keywords', {
+    slot,
+    accountKey: 'pinterest-' + slot,
+    accountKeywordPool,
+    boardKeywords,
+  })
+
+  if (res && res.ok) {
+    state.automation = res.automation
+    toast('✓ Keywords saved! AI will now target these search keywords without random tags.', 'ok')
+    refresh()
+  }
+}
+
+async function syncBoards(slot, btn) {
+  const origText = btn ? btn.textContent : ''
+  if (btn) {
+    btn.disabled = true
+    btn.textContent = '⏳ Syncing Boards…'
+  }
+  const syncAllBtn = $('btnSyncAll')
+  if (!slot && syncAllBtn) {
+    syncAllBtn.disabled = true
+    syncAllBtn.textContent = '⏳ Syncing All Boards…'
+  }
+
+  const label = slot ? ('Account #' + slot) : 'All Accounts'
+  toast('Syncing boards for ' + label + ' via Pinterest session…', 'info')
+  try {
+    const res = await post('/api/boards/sync', { slot })
+    if (res && res.ok) {
+      toast('✓ Board sync started in background. Reading Pinterest profile boards…', 'info')
+      let checks = 0
+      const poll = setInterval(async () => {
+        checks++
+        await refresh()
+        await loadBoards()
+        const timedOut = checks > 40
+        if (!state.operation || state.operation !== 'sync-boards' || timedOut) {
+          clearInterval(poll)
+          await refresh()
+          await loadBoards()
+          if (timedOut) {
+            toast('Board sync is still running in background — check Activity Log.', 'warn')
+          } else {
+            toast('✓ Board sync finished — check Activity Log for summary.', 'ok')
+          }
+          if (btn) {
+            btn.disabled = false
+            btn.textContent = origText || '🔄 Sync Boards'
+          }
+          if (!slot && syncAllBtn) {
+            syncAllBtn.disabled = false
+            syncAllBtn.textContent = '🔄 Sync All Boards'
+          }
+        }
+      }, 2500)
+    } else {
+      if (btn) {
+        btn.disabled = false
+        btn.textContent = origText || '🔄 Sync Boards'
+      }
+      if (!slot && syncAllBtn) {
+        syncAllBtn.disabled = false
+        syncAllBtn.textContent = '🔄 Sync All Boards'
+      }
+    }
+  } catch (err) {
+    toast('Sync error: ' + err.message, 'err')
+    if (btn) {
+      btn.disabled = false
+      btn.textContent = origText || '🔄 Sync Boards'
+    }
+    if (!slot && syncAllBtn) {
+      syncAllBtn.disabled = false
+      syncAllBtn.textContent = '🔄 Sync All Boards'
+    }
+  }
+}
+
+async function createMissingFolders() {
+  toast('Verifying & creating board subfolders across all accounts…', 'info')
+  try {
+    const res = await post('/api/boards/create-folders', {})
+    if (res && res.ok) {
+      if (res.createdFolders && res.createdFolders.length > 0) {
+        toast('✓ Successfully created ' + res.createdFolders.length + ' missing board folder(s)!', 'ok')
+      } else {
+        toast('✓ All board subfolders already exist on disk.', 'ok')
+      }
+      await loadBoards()
+      await refresh()
+    } else {
+      toast('Could not create folders: ' + (res && res.error ? res.error : 'Unknown error'), 'err')
+    }
+  } catch (err) {
+    toast('Error creating folders: ' + err.message, 'err')
+  }
+}
+
+async function restoreBoard(slot, boardName) {
+  toast('Restoring board "' + boardName + '" for Account #' + slot + '…', 'info')
+  try {
+    const res = await post('/api/boards/restore', { slot, boardName })
+    if (res && res.ok) {
+      toast('✓ Board "' + boardName + '" restored to active list!', 'ok')
+      await loadBoards()
+      await refresh()
+    } else {
+      toast('Restore failed: ' + (res && res.error ? res.error : 'Unknown error'), 'err')
+    }
+  } catch (err) {
+    toast('Error: ' + err.message, 'err')
+  }
+}
+
+async function deleteInactiveFolder(slot, boardName) {
+  if (!confirm('Are you sure you want to permanently delete the local Images and Videos folders and any remaining files for "' + boardName + '"?\n\nThis cannot be undone.')) {
+    return
+  }
+  toast('Deleting local folders for "' + boardName + '"…', 'info')
+  try {
+    const res = await post('/api/boards/delete-folder', { slot, boardName })
+    if (res && res.ok) {
+      toast('✓ Local folders for "' + boardName + '" deleted.', 'ok')
+      await loadBoards()
+      await refresh()
+    } else {
+      toast('Delete failed: ' + (res && res.error ? res.error : 'Unknown error'), 'err')
+    }
+  } catch (err) {
+    toast('Error: ' + err.message, 'err')
+  }
+}
+
+async function postNowAccount(slot, withWarmup) {
+  const modeName = withWarmup ? 'Warm-Up + Post' : 'Direct Post'
+  toast((withWarmup ? '🔥 Starting Warm-Up + Post' : '⚡ Starting Direct Post') + ' for Account #' + slot + '…', 'info')
+  const res = await post('/api/account-post-now', { slot, withWarmup: Boolean(withWarmup) })
+  if (res && res.ok) {
+    toast('✓ ' + modeName + ' started for Account #' + slot + '! Watch live progress on Dashboard.', 'ok')
+    showTab('home')
+  }
+}
+
+async function refreshProfile(platform, slot, btn) {
+  const origText = btn ? btn.textContent : ''
+  if (btn) {
+    btn.disabled = true
+    btn.textContent = '⏳ Refreshing…'
+  }
+  toast('Refreshing profile picture & info for #' + slot + '…', 'info')
+  try {
+    const res = await post('/api/accounts/refresh-profile', { platform: platform || 'pinterest', slot })
+    if (res && res.ok) {
+      toast('Profile for #' + slot + ' updated from Pinterest!', 'ok')
+      await refresh()
+    } else {
+      toast('Could not refresh profile: ' + (res && res.error ? res.error : 'Unknown error'), 'warn')
+    }
+  } catch (err) {
+    toast('Profile refresh error: ' + err.message, 'err')
+  } finally {
+    if (btn) {
+      btn.disabled = false
+      btn.textContent = origText || '🔄 Refresh Profile'
+    }
+  }
+}
+
+async function refreshProfiles() {
+  const btn = $('btnRefreshProfiles')
+  const origText = btn ? btn.textContent : ''
+  if (btn) {
+    btn.disabled = true
+    btn.textContent = '⏳ Refreshing All…'
+  }
+  toast('Fetching live avatars & profile info from Pinterest…', 'info')
+  try {
+    const res = await post('/api/accounts/refresh-profile', { platform: 'pinterest' })
+    if (res && res.ok) {
+      toast('All account profiles refreshed from Pinterest!', 'ok')
+      await refresh()
+    } else {
+      toast('Could not refresh profiles: ' + (res && res.error ? res.error : 'Unknown error'), 'warn')
+    }
+  } catch (err) {
+    toast('Profile refresh error: ' + err.message, 'err')
+  } finally {
+    if (btn) {
+      btn.disabled = false
+      btn.textContent = origText || '🔄 Refresh Profiles'
+    }
+  }
+}
+
+async function saveBoardSettings() {
+  await post('/api/boards/strategy', {
+    boardStrategy: val('boardStrategy'),
+    autoCreateBoards: chk('autoCreateBoards'),
+  })
+  toast('Board settings saved', 'ok')
+}
+
+/* ── History ─────────────────────────────────── */
+async function loadHistory() {
+  const res = await api('/api/history')
+  if (res && res.ok) {
+    const list = res.history || []
+    $('hToday').textContent = res.today || 0
+    $('h7').textContent = res.last7 || 0
+    $('h30').textContent = res.last30 || 0
+    $('hAll').textContent = res.allTime !== undefined ? res.allTime : list.length
+    if ($('hStreak')) $('hStreak').textContent = res.streak ? (res.streak + ' day streak 🔥') : '—'
+    if ($('hBest')) $('hBest').textContent = (res.bestDay && res.bestDay.count) ? ('Best: ' + res.bestDay.count + ' (' + res.bestDay.date + ')') : '—'
+
+    const tbody = $('histBody')
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="empty">No pins published yet.</td></tr>'
+      return
+    }
+    tbody.innerHTML = list.slice(0, 100).map(r => {
+      const url = r.url ? '<a href="' + esc(r.url) + '" target="_blank" rel="noopener">View Pin ↗</a>' : '—'
+      return '<tr>' +
+        '<td>' + esc(dhaka(r.ts)) + '</td>' +
+        '<td><b>Account #' + esc(r.account) + '</b></td>' +
+        '<td>' + esc(r.file) + '</td>' +
+        '<td><span class="tag p">' + esc(r.board || '—') + '</span></td>' +
+        '<td><span class="tag ' + (r.status === 'published' ? 'ok' : 'bad') + '">' + esc(r.status) + '</span></td>' +
+        '<td>' + url + '</td>' +
+        '</tr>'
+    }).join('')
+  }
+}
+
+async function clearHistory() {
+  if (!confirm('Clear all pin history? The duplicate check will reset.')) return
+  await post('/api/clear-history')
+  loadHistory()
+  toast('History cleared', 'ok')
+}
+
+/* ── Folders & Settings ──────────────────────── */
+function renderFolders() {
+  const f = state.folders || {}
+  $('fpP').textContent = f.pinterest?.queue || '—'
+  $('fpS').textContent = f.skipped || '—'
+  setIfIdle('rootInput', state.contentRoot || '')
+  $('rootCurrent').textContent = 'Current root: ' + (state.contentRoot || state.defaultContentRoot)
+
+  const ver = state.version || '5.1.0'
+  if ($('appVerBadge')) $('appVerBadge').textContent = 'v' + ver
+  if ($('settingsVerBadge')) $('settingsVerBadge').textContent = 'v' + ver
+  const vInfo = state.versionInfo || {}
+  setIfIdle('updateRepoInput', vInfo.updateRepo || '')
+
+  const uInfo = state.updateInfo
+  const topUpBtn = $('topUpdateBtn')
+  const setUpBtn = $('btnApplyUpdate')
+  const box = $('updateStatusBox')
+  if (uInfo && uInfo.updateAvailable) {
+    if (topUpBtn) {
+      topUpBtn.style.display = 'inline-flex'
+      topUpBtn.textContent = '⬆️ Update to v' + uInfo.latestVersion
+    }
+    if (setUpBtn) {
+      setUpBtn.style.display = 'inline-flex'
+      setUpBtn.textContent = '⬆️ Install v' + uInfo.latestVersion + ' Now'
+    }
+    if (box) {
+      box.className = 'note ok mb'
+      box.innerHTML = '🆕 <b>Update Available: v' + esc(uInfo.latestVersion) + '</b> (Current: v' + esc(ver) + ')' +
+        (uInfo.notes ? ' — ' + esc(uInfo.notes) : '') +
+        '. Click <b>Install Now</b> to update automatically!'
+    }
+  } else {
+    if (topUpBtn) topUpBtn.style.display = 'none'
+    if (setUpBtn) setUpBtn.style.display = 'none'
+    if (box) {
+      box.className = 'note info mb'
+      if (!vInfo.updateRepo) {
+        box.innerHTML = 'Current version: <b>v' + esc(ver) + '</b>. Link a public GitHub repository below to enable 1-click updates for all students.'
+      } else if (uInfo && uInfo.repoConfigured) {
+        box.innerHTML = '✅ <b>Up to date (v' + esc(ver) + ')</b> · Connected to <code>' + esc(vInfo.updateRepo) + '</code>.'
+      } else {
+        box.innerHTML = 'Current version: <b>v' + esc(ver) + '</b> · Source: <code>' + esc(vInfo.updateRepo) + '</code>. Click <b>Check for Updates</b> anytime.'
+      }
+    }
+  }
+}
+
+async function pickRootFolder() {
+  const btn = $('btnPickFolder')
+  const orig = btn ? btn.textContent : ''
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Opening Folder Window…' }
+  toast('Select your desired folder in the Windows dialog…', 'info')
+  try {
+    const res = await post('/api/pick-folder', { initialDir: val('rootInput').trim() || state.contentRoot || '' })
+    if (res && res.ok && !res.cancelled && res.path) {
+      if ($('rootInput')) $('rootInput').value = res.path
+      toast('📁 Selected: ' + res.path + ' — now click Save!', 'ok')
+    }
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = orig || '📁 Browse Folder…' }
+  }
+}
+
+async function saveUpdateRepo() {
+  const repo = val('updateRepoInput').trim()
+  const res = await post('/api/update/config', { updateRepo: repo })
+  if (res && res.ok) {
+    toast(repo ? ('✓ Linked to GitHub update repo: ' + res.versionInfo.updateRepo) : 'Update repo cleared', 'ok')
+    await refresh()
+  }
+}
+
+async function checkAppUpdate(notify) {
+  const btn = $('btnCheckUpdate')
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Checking…' }
+  try {
+    const res = await api('/api/update/check')
+    await refresh()
+    if (!res) return
+    if (!res.repoConfigured) {
+      if (notify) toast('Enter a public GitHub username/repo first and click Save Update Source.', 'warn')
+    } else if (res.updateAvailable) {
+      toast('🆕 New version v' + res.latestVersion + ' is available! Click Install Now.', 'ok')
+    } else if (notify) {
+      toast('✓ You are already on the latest version (v' + res.currentVersion + ').', 'ok')
+    }
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '🔍 Check for Updates' }
+  }
+}
+
+async function installAppUpdate() {
+  const u = state.updateInfo
+  const verLabel = u && u.latestVersion ? ('v' + u.latestVersion) : 'latest version'
+  if (!confirm('Install ' + verLabel + ' now?\n\nYour logged-in Pinterest accounts, boards, settings, and Upload Queue files will NOT be touched. The server will restart automatically in ~3 seconds.')) return
+  toast('⬆️ Downloading & installing ' + verLabel + '…', 'info')
+  const res = await post('/api/update/apply', {})
+  if (res && res.ok) {
+    toast('✓ Updated to v' + (res.updatedInfo?.version || '') + '! Reloading dashboard…', 'ok')
+    setTimeout(() => location.reload(), 3800)
+  }
+}
+
+function openFolder(which) { post('/api/open-folder', { which: which || 'pinterest' }) }
+function openAccFolder(platform, slot) { post('/api/open-account-folder', { platform, slot }) }
+
+async function saveRoot(migrate) {
+  const r = val('rootInput').trim()
+  if (!r) return
+  const res = await post('/api/content-root', { root: r, migrate })
+  if (res && res.ok) { toast('Folder root updated', 'ok'); refresh() }
+}
+async function resetRoot() {
+  const res = await post('/api/content-root', { root: state.defaultContentRoot, migrate: false })
+  if (res && res.ok) { toast('Folder root reset to default', 'ok'); refresh() }
+}
+
+async function runDiagnostics() {
+  const res = await api('/api/diagnostics')
+  if (res && res.ok) {
+    $('diagOut').innerHTML = '<pre class="mono" style="font-size:.8rem;line-height:1.5;color:var(--dim)">' +
+      esc(res.report) + '</pre>'
+  }
+}
+
+/* ── Run queue ───────────────────────────────── */
+async function runQueue(dryRun, mode) {
+  await post('/api/run', { dryRun, mode })
+}
+async function stopRun() { await post('/api/stop') }
+
+async function closeAllBrowsers() {
+  toast('Closing all open browser windows and saving sessions...', 'info')
+  try {
+    const res = await post('/api/browser/close-all', {})
+    if (res && res.ok) {
+      const num = res.closed !== undefined ? res.closed : ''
+      toast('All ' + (num ? num + ' ' : '') + 'browser windows closed cleanly! Sessions saved.', 'ok')
+      refresh()
+    } else if (res && res.error) {
+      toast(res.error, 'bad')
+    } else {
+      toast('All browsers closed.', 'ok')
+      refresh()
+    }
+  } catch (err) {
+    toast('Closed browsers: ' + err.message, 'ok')
+    refresh()
+  }
+}
+
+function updateBrowserModeBtn() {
+  const auto = state.automation || {}
+  const isVis = auto.visibleBrowser === true
+  const topBtn = $('topBrowserModeBtn')
+  const qBtn = $('queueBrowserModeBtn')
+  const text = isVis ? '👁️ Browser: Visible' : '🕶️ Browser: Invisible'
+  const title = isVis
+    ? 'Current: Visible Browser (opens on your desktop so you can watch). Click to switch to Invisible.'
+    : 'Current: Invisible / Headless (runs silently in background). Click to switch to Visible.'
+
+  if (topBtn) {
+    topBtn.innerHTML = text
+    topBtn.title = title
+    topBtn.style.color = isVis ? '#10b981' : '#94a3b8'
+    topBtn.style.borderColor = isVis ? 'rgba(16,185,129,0.45)' : 'rgba(255,255,255,0.15)'
+  }
+  if (qBtn) {
+    qBtn.innerHTML = text
+    qBtn.title = title
+    qBtn.style.color = isVis ? '#10b981' : '#94a3b8'
+    qBtn.style.borderColor = isVis ? 'rgba(16,185,129,0.45)' : 'rgba(255,255,255,0.15)'
+  }
+
+  const speedBtn = $('topPinSpeedBtn')
+  if (speedBtn) {
+    const preWarm = auto.prePostWarmup === true
+    const preMins = auto.prePostMinutes || Math.max(1, Math.round((auto.prePostDuration || 60) / 60))
+    speedBtn.innerHTML = preWarm ? ('🛡️ Mode: Pre-Warmup (' + preMins + 'm)') : '⚡ Mode: Fast Direct Pin'
+    speedBtn.title = preWarm
+      ? 'Current: Pre-Post Warm-Up is ON (browses home feed before creating each pin). Click to switch to Fast Direct Pinning.'
+      : 'Current: Fast Direct Pinning (opens Pin Builder directly, selects board, and publishes smoothly). Click to enable Pre-Post Warm-Up.'
+    speedBtn.style.color = preWarm ? '#f59e0b' : '#38bdf8'
+    speedBtn.style.borderColor = preWarm ? 'rgba(245,158,11,0.45)' : 'rgba(56,189,248,0.45)'
+  }
+}
+
+async function togglePrePostWarmup() {
+  const current = state.automation?.prePostWarmup === true
+  const nextVal = !current
+  try {
+    const res = await post('/api/schedule', { prePostWarmup: nextVal })
+    if (res && res.ok) {
+      if (res.automation) state.automation = res.automation
+      updateBrowserModeBtn()
+      const chkEl = $('prePostWarmup')
+      if (chkEl) chkEl.checked = nextVal
+      toast(nextVal ? '🛡️ Pre-Post Feed Warm-Up enabled before pinning' : '⚡ Fast Direct Pin mode active — goes straight to Pin Builder!', 'ok')
+    }
+  } catch (err) {
+    toast('Error: ' + err.message, 'bad')
+  }
+}
+
+async function toggleBrowserVisibility() {
+  const current = state.automation?.visibleBrowser === true
+  const nextVal = !current
+  toast('Switching browser mode to ' + (nextVal ? 'Visible (on-screen)' : 'Invisible (headless)') + '...', 'info')
+  try {
+    const res = await post('/api/schedule', { visibleBrowser: nextVal })
+    if (!res) return
+    if (res.ok) {
+      if (res.automation) state.automation = res.automation
+      else if (state.automation) state.automation.visibleBrowser = nextVal
+      updateBrowserModeBtn()
+      const chkEl = $('visibleBrowser')
+      if (chkEl) chkEl.checked = nextVal
+      toast('Browser mode: ' + (nextVal ? '👁️ Visible (Watch live)' : '🕶️ Invisible (Silent background)'), 'ok')
+    } else {
+      toast('Failed to change browser mode', 'bad')
+    }
+  } catch (err) {
+    toast('Error: ' + err.message, 'bad')
+  }
+}
+
+async function login(platform, slot) {
+  toast('Launching visible login browser window…', 'info')
+  await post('/api/login/' + platform + '/' + slot)
+}
+async function logout(platform, slot) {
+  if (!confirm('Disconnect this Pinterest account?')) return
+  await api('/api/login/' + platform + '/' + slot, { method: 'DELETE' })
+  refresh()
+}
+
+async function recoverSessions() {
+  const btn = $('btnRecoverSessions')
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Checking…' }
+  try {
+    const res = await post('/api/accounts/recover', {})
+    if (!res) return
+    if (res.state) { state = res.state; render() }
+    const exp = (res.expired || []).length
+    const ver = (res.verified || []).length
+    if (exp > 0) {
+      toast(ver + ' verified, ' + exp + ' expired (#' + res.expired.join(', #') + ') — click Login / Recover.', 'warn')
+    } else {
+      toast('All ' + ver + ' Pinterest session(s) are healthy!', 'ok')
+    }
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '🩺 Check Sessions' }
+  }
+}
+
+async function openAccountBrowser(platform, slot, target = 'profile') {
+  const label = target === 'analytics' ? 'Business Analytics / Hub' : (target === 'feed' ? 'Home Feed' : 'Profile & Pins')
+  toast('Launching ' + label + ' browser for Account #' + slot + '…', 'info')
+  try {
+    const res = await post('/api/browser/open/' + platform + '/' + slot, { target })
+    if (!res) return
+    if (res.error) {
+      toast(res.error, 'bad')
+    } else {
+      toast('Account #' + slot + ' (' + label + ') browser is open! Browse freely — cookies auto-save.', 'ok')
+      refresh()
+    }
+  } catch (err) {
+    toast('Failed to open browser: ' + err.message, 'bad')
+  }
+}
+
+async function closeAccountBrowser(platform, slot) {
+  toast('Closing browser for Account #' + slot + '…', 'info')
+  await post('/api/browser/close/' + platform + '/' + slot)
+  refresh()
+}
+
+function updateWarmupPills(mins) {
+  const m = parseInt(mins, 10)
+  document.querySelectorAll('#warmupPillsAcc button, #warmupPillsSched button').forEach(btn => {
+    const val = parseInt(btn.dataset.min, 10)
+    btn.classList.toggle('pri', val === m)
+  })
+}
+
+function setQuickWarmup(m, doSave = true) {
+  const val = Math.max(1, parseInt(m, 10) || 5)
+  const e1 = $('accWarmupMins')
+  if (e1 && parseInt(e1.value, 10) !== val) e1.value = val
+  const e2 = $('warmupMinutes')
+  if (e2 && parseInt(e2.value, 10) !== val) e2.value = val
+  updateWarmupPills(val)
+  document.querySelectorAll('.btn-warmup-acc').forEach(btn => {
+    btn.textContent = '🔥 Warm Up (' + val + 'm)'
+    btn.title = 'Simulate ' + val + ' min of authentic human feed browsing to build trust'
+  })
+  if (doSave) {
+    saveSchedule(false)
+    toast('Warm-up duration set to ' + val + ' minutes', 'ok')
+  }
+}
+
+function updatePrePostPills(mins) {
+  const m = parseInt(mins, 10)
+  document.querySelectorAll('#prePostPills button').forEach(btn => {
+    const val = parseInt(btn.dataset.min, 10)
+    btn.classList.toggle('pri', val === m)
+  })
+}
+
+function setQuickPrePost(m, doSave = true) {
+  const val = Math.max(1, parseInt(m, 10) || 5)
+  const el = $('prePostMinutes')
+  if (el && parseInt(el.value, 10) !== val) el.value = val
+  updatePrePostPills(val)
+  if (doSave) {
+    saveSchedule(false)
+    toast('Pre-post warm-up duration set to ' + val + ' minutes', 'ok')
+  }
+}
+
+function updateGapPills(mins) {
+  const m = parseInt(mins, 10)
+  document.querySelectorAll('#gapPills1 button, #gapPills2 button').forEach(btn => {
+    const val = parseInt(btn.dataset.min, 10)
+    btn.classList.toggle('pri', val === m)
+  })
+}
+
+function setQuickGap(m, doSave = true) {
+  const val = Math.max(0, parseInt(m, 10) || 0)
+  const e1 = $('gapAfterPost')
+  if (e1 && parseInt(e1.value, 10) !== val) e1.value = val
+  const e2 = $('gapAfterPostSchedule')
+  if (e2 && parseInt(e2.value, 10) !== val) e2.value = val
+  updateGapPills(val)
+  if (doSave) {
+    saveSchedule(false)
+    toast('Wait time between accounts set to ' + val + ' minutes', 'ok')
+  }
+}
+
+async function warmupAccount(platform, slot) {
+  const auto = state.automation || {}
+  const accInput = $('accWarmupMins')
+  const mins = accInput ? Math.max(1, parseInt(accInput.value, 10) || 5) : (auto.warmupMinutes || 5)
+  toast('Starting organic warm-up browsing for Account #' + slot + ' (' + mins + ' min)…', 'info')
+  try {
+    const res = await post('/api/warmup/' + platform + '/' + slot, { durationSeconds: mins * 60 })
+    if (!res) return
+    if (res.error) {
+      toast(res.error, 'bad')
+    } else {
+      toast('Account #' + slot + ' warm-up started (' + mins + ' min)! Home feed browsing running.', 'ok')
+      refresh()
+    }
+  } catch (err) {
+    toast('Warm-up failed: ' + err.message, 'bad')
+  }
+}
+
+async function warmupAccountAiSave(slot) {
+  toast('Starting Smart Board-Matched Pin-Save Warm-Up for Account #' + slot + '…', 'info')
+  try {
+    const res = await post('/api/warmup/pinterest/' + slot, { mode: 'ai-save' })
+    if (!res) return
+    if (res.error) toast(res.error, 'bad')
+    else {
+      toast('Account #' + slot + ' Smart Save Warm-Up started! Searching niche pins & saving to matching boards.', 'ok')
+      refresh()
+    }
+  } catch (err) {
+    toast('Smart Warm-up failed: ' + err.message, 'bad')
+  }
+}
+
+async function warmupAllAccounts() {
+  const auto = state.automation || {}
+  const accInput = $('accWarmupMins')
+  const mins = accInput ? Math.max(1, parseInt(accInput.value, 10) || 5) : (auto.warmupMinutes || 5)
+  const targetScreen = val('accWarmupScreen') || val('warmupDisplayScreen') || auto.warmupDisplayScreen || 'auto'
+  const liveCount = liveSlots().length
+  if (!liveCount) { toast('No verified Pinterest accounts connected yet.', 'bad'); return }
+
+  if (!confirm('Start simultaneous parallel warm-up across all ' + liveCount + ' verified account(s) (' + mins + ' minutes concurrently in a tiled screen grid)?')) return
+  toast('Launching all ' + liveCount + ' verified account browser(s) simultaneously in tiled grid (' + mins + ' min)…', 'info')
+  try {
+    const res = await post('/api/warmup-all', {
+      durationMinutes: mins,
+      durationSeconds: mins * 60,
+      displayScreen: targetScreen,
+    })
+    if (!res) return
+    if (res.error) {
+      toast(res.error, 'bad')
+    } else {
+      toast('All ' + (res.count || liveCount) + ' verified account(s) launched simultaneously in a grid (' + mins + ' min)!', 'ok')
+      refresh()
+    }
+  } catch (err) {
+    toast('Parallel warm-up failed: ' + err.message, 'bad')
+  }
+}
+
+/* ── Modals & Editing ────────────────────────── */
+function renderBoardOptions() {
+  const list = $('boardOptions')
+  const accounts = boardsData.accounts || []
+  const boards = [...new Set(accounts.flatMap(a => a.syncedBoards || []))].sort()
+  list.innerHTML = boards.map(b => '<option value="' + esc(b) + '">').join('')
+}
+
+function openMeta(enc) {
+  metaItem = JSON.parse(decodeURIComponent(enc))
+  const m = metaItem.meta || {}
+  $('mPath').value = metaItem.fullPath
+  $('mBoard').value = m.board || ''
+  $('mTitle').value = m.title || ''
+  $('mDesc').value = m.description || ''
+  $('mAlt').value = m.altText || ''
+  $('mAiLabel').checked = m.aiLabel !== false
+  $('mLink').value = m.link || ''
+  counters()
+  $('metaModal').classList.add('on')
+}
+function closeMeta() { $('metaModal').classList.remove('on') }
+function counters() {
+  $('mTitleC').textContent = ($('mTitle').value || '').length + ' / 100'
+}
+
+async function saveMeta() {
+  await post('/api/save-sidecar', {
+    path: $('mPath').value,
+    meta: {
+      board: val('mBoard').trim(),
+      title: val('mTitle').trim(),
+      description: val('mDesc').trim(),
+      altText: val('mAlt').trim(),
+      aiLabel: chk('mAiLabel'),
+      link: val('mLink').trim(),
+    },
+  })
+  closeMeta()
+  refresh()
+  toast('Pin details saved', 'ok')
+}
+
+async function genCaption() {
+  if (!metaItem) return
+  toast('Generating SEO caption with AI…', 'info')
+  const res = await post('/api/generate-caption', {
+    platform: 'pinterest',
+    file: metaItem.file,
+    fileName: metaItem.file,
+    fullPath: metaItem.fullPath,
+  })
+  if (res && res.ok && res.meta) {
+    if (res.meta.title) $('mTitle').value = res.meta.title
+    if (res.meta.description) $('mDesc').value = res.meta.description
+    if (res.meta.altText) $('mAlt').value = res.meta.altText
+    if (res.meta.board && !$('mBoard').value) $('mBoard').value = res.meta.board
+    counters()
+    toast('AI Caption generated!', 'ok')
+  }
+}
+
+async function genOne(platform, encodedFile) {
+  const fileName = decodeURIComponent(encodedFile)
+  toast('Generating & saving AI SEO details for ' + fileName + '…', 'info')
+  const res = await post('/api/generate-caption', {
+    platform: platform || 'pinterest',
+    fileName,
+    file: fileName,
+    saveSidecar: true,
+  })
+  if (res && res.ok) {
+    refresh()
+    toast('✓ AI Caption & Alt-Text saved for ' + fileName, 'ok')
+  }
+}
+
+async function autoFill(mode) {
+  toast('Processing all queue captions (' + mode + ')…', 'info')
+  await post('/api/auto-fill-all', { mode, forceFilename: mode === 'filename' })
+  refresh()
+}
+
+async function skip(path) {
+  await post('/api/skip', { fullPath: decodeURIComponent(path), path: decodeURIComponent(path) })
+  refresh()
+  toast('Moved to Skipped folder', 'ok')
+}
+
+function openAcc(platform, slot) {
+  accCtx = { platform, slot }
+  const key = platform + '-' + slot
+  const acc = (state.slots && state.slots[platform] || []).find(a => Number(a.slot) === Number(slot)) || {}
+  $('acUser').value = acc.username || ''
+  $('acEmail').value = acc.email || ''
+  $('acLink').value = acc.profileLink || ''
+  $('acLinks').value = (acc.links || []).join('\n')
+  $('acKeywords').value = (state.automation?.accountKeywords?.[key] || '')
+  $('acAi').checked = acc.aiEnabled !== false
+
+  const synced = acc.syncedBoards || []
+  const allowed = new Set((acc.boards || []).map(b => b.toLowerCase()))
+  const bWrap = $('acBoards')
+  const bHint = $('acBoardsHint')
+  if (bWrap) {
+    if (synced.length) {
+      bWrap.innerHTML = synced.map(b => {
+        const isChecked = allowed.size === 0 || allowed.has(b.toLowerCase())
+        return '<label class="sw" style="margin-right:14px;margin-bottom:6px"><input type="checkbox" class="ac-board-chk" value="' + esc(b) + '"' + (isChecked ? ' checked' : '') + '><span class="sw-t"></span><span>' + esc(b) + '</span></label>'
+      }).join('')
+      if (bHint) bHint.textContent = 'Check which boards this account is allowed to post into.'
+    } else {
+      bWrap.innerHTML = ''
+      if (bHint) bHint.textContent = 'No synced boards yet — use the Boards tab to sync live boards.'
+    }
+  }
+
+  $('accModal').classList.add('on')
+}
+function closeAcc() { $('accModal').classList.remove('on') }
+
+async function saveAcc() {
+  if (!accCtx) return
+  const boardChks = Array.from(document.querySelectorAll('#acBoards .ac-board-chk'))
+  let selectedBoards = undefined
+  if (boardChks.length > 0) {
+    const checked = boardChks.filter(c => c.checked).map(c => c.value)
+    // If all boards are checked, leave allow-list empty so all synced boards remain active
+    selectedBoards = checked.length === boardChks.length ? [] : checked
+  }
+  await post('/api/account-update', {
+    platform: accCtx.platform,
+    slot: accCtx.slot,
+    username: val('acUser').trim(),
+    email: val('acEmail').trim(),
+    profileLink: val('acLink').trim(),
+    links: val('acLinks').split('\n').map(l => l.trim()).filter(Boolean),
+    keywords: val('acKeywords').trim(),
+    aiEnabled: chk('acAi'),
+    boards: selectedBoards,
+  })
+  closeAcc()
+  refresh()
+  toast('Account settings saved', 'ok')
+}
+
+let stepStartedAt = 0
+let stepTimerInterval = null
+
+function ensureStepTimer() {
+  if (stepTimerInterval) return
+  stepTimerInterval = setInterval(() => {
+    const el = $('nowTimer')
+    if (!el) return
+    if (!state.running || !stepStartedAt) {
+      el.textContent = '00:00'
+      return
+    }
+    const sec = Math.max(0, Math.floor((Date.now() - stepStartedAt) / 1000))
+    const mm = String(Math.floor(sec / 60)).padStart(2, '0')
+    const ss = String(sec % 60).padStart(2, '0')
+    el.textContent = mm + ':' + ss
+  }, 1000)
+}
+
+/* ── Live Automation Status & Countdown Ticker Engine ─────────────────── */
+let liveTickerStarted = false
+let liveRunStartedAt = 0
+let lastKnownOp = null
+
+const liveActivity = {
+  currentSlot: null,
+  accountName: null,
+  currentFile: null,
+  currentBoard: null,
+  stepText: 'System idle',
+  stepNumber: 0,
+  itemProgress: null,
+  phase: 'idle',
+  phaseLabel: 'Armed & Monitoring',
+  currentTitle: null,
+  footText: '',
+}
+
+function startLiveTicker() {
+  if (liveTickerStarted) return
+  liveTickerStarted = true
+  setInterval(tickLiveStatus, 1000)
+}
+
+function dhakaTimeOnly(iso) {
+  const ts = Date.parse(iso)
+  if (Number.isNaN(ts)) return '-'
+  return new Date(ts).toLocaleTimeString('en-US', {
+    timeZone: 'Asia/Dhaka', hour: 'numeric', minute: '2-digit', hour12: true
+  })
+}
+
+function tickLiveStatus() {
+  const heroCard = $('liveHeroCard')
+  if (!heroCard) return
+
+  const auto = state.automation || {}
+  const busy = !!state.running
+  const now = Date.now()
+
+  // Track run start time
+  if (busy && !lastKnownOp) {
+    liveRunStartedAt = now
+    liveActivity.phaseLabel = opLabel(state.operation) || 'Processing Round'
+    liveActivity.currentTitle = 'Executing: ' + (opLabel(state.operation) || 'Automation')
+    liveActivity.stepText = 'Initializing browser & session...'
+  } else if (!busy) {
+    liveRunStartedAt = 0
+  }
+  lastKnownOp = state.operation
+
+  if (busy) {
+    // ──────── RUNNING ACTIVE ────────
+    heroCard.className = 'card live-hero running'
+    if ($('heroStatusPill')) $('heroStatusPill').className = 'live-pill running'
+    if ($('heroStatusBadge')) $('heroStatusBadge').textContent = 'RUNNING NOW • LIVE AUTOMATION ACTIVE'
+    if ($('heroPhaseTag')) $('heroPhaseTag').textContent = liveActivity.phaseLabel || 'Processing Round'
+    if ($('heroTitle')) $('heroTitle').textContent = liveActivity.currentTitle || ('Executing: ' + opLabel(state.operation))
+
+    if ($('heroTimerLabel')) $('heroTimerLabel').textContent = '⚡ RUNNING ELAPSED TIME'
+    const elapsedSec = liveRunStartedAt ? Math.floor((now - liveRunStartedAt) / 1000) : 0
+    const mm = String(Math.floor(elapsedSec / 60)).padStart(2, '0')
+    const ss = String(elapsedSec % 60).padStart(2, '0')
+    if ($('heroTimerDigits')) $('heroTimerDigits').textContent = mm + ':' + ss
+    if ($('heroTimerSub')) $('heroTimerSub').textContent = liveActivity.itemProgress ? ('Posting item ' + liveActivity.itemProgress) : 'Round in progress'
+
+    if ($('heroRunningDetails')) $('heroRunningDetails').style.display = 'block'
+    if ($('heroCurrentStepText')) $('heroCurrentStepText').textContent = liveActivity.stepText || 'Executing step...'
+    if ($('heroCurrentItemText')) $('heroCurrentItemText').textContent = liveActivity.itemProgress ? ('Item ' + liveActivity.itemProgress) : 'Active'
+    if ($('heroCurrentAccountFoot')) $('heroCurrentAccountFoot').textContent = liveActivity.footText || ''
+
+    // Update Progress bar fill %
+    if ($('heroProgressBar') && liveActivity.itemProgress) {
+      const parts = liveActivity.itemProgress.split('/')
+      if (parts.length === 2) {
+        const cur = Number(parts[0]) || 1
+        const tot = Number(parts[1]) || 1
+        const pct = Math.min(100, Math.max(8, Math.round((cur / tot) * 100)))
+        $('heroProgressBar').style.width = pct + '%'
+      }
+    }
+
+    // Update Stat card stNext
+    if ($('stNext')) $('stNext').innerHTML = '<span style="color:#10b981;font-weight:800;letter-spacing:1px;display:inline-flex;align-items:center;gap:6px"><span class="dot live" style="background:#10b981"></span>ACTIVE</span>'
+    if ($('stNextSub')) $('stNextSub').textContent = liveActivity.itemProgress ? ('Slot ' + (liveActivity.currentSlot || '') + ' (' + liveActivity.itemProgress + ')') : 'Round in progress'
+
+    // Update Top Pill
+    const topCountdownPill = $('topCountdownPill')
+    if (topCountdownPill) {
+      topCountdownPill.className = 'pill busy'
+      topCountdownPill.innerHTML = '<span class="dot live"></span>🔥 <b id="topCountdownDigits">RUNNING NOW' + (liveActivity.itemProgress ? ' (' + liveActivity.itemProgress + ')' : '') + '</b>'
+    }
+
+  } else if (auto.autoStart && auto.nextRunAt) {
+    // ──────── IDLE & COUNTING DOWN ────────
+    const targetMs = Date.parse(auto.nextRunAt)
+    const remainingMs = targetMs - now
+
+    heroCard.className = 'card live-hero idle'
+    if ($('heroStatusPill')) $('heroStatusPill').className = 'live-pill idle'
+    if ($('heroStatusBadge')) $('heroStatusBadge').textContent = 'SYSTEM IDLE • ARMED FOR NEXT ROUND'
+    if ($('heroPhaseTag')) $('heroPhaseTag').textContent = 'Armed & Monitoring'
+    if ($('heroTitle')) $('heroTitle').textContent = 'Tool is healthy, awake & waiting for next scheduled round'
+
+    if ($('heroTimerLabel')) $('heroTimerLabel').textContent = '⏱️ NEXT ROUND STARTS IN'
+
+    if (remainingMs > 0) {
+      const totalSec = Math.floor(remainingMs / 1000)
+      const h = Math.floor(totalSec / 3600)
+      const m = Math.floor((totalSec % 3600) / 60)
+      const s = totalSec % 60
+      const digits = String(h).padStart(2, '0') + 'h ' + String(m).padStart(2, '0') + 'm ' + String(s).padStart(2, '0') + 's'
+
+      if ($('heroTimerDigits')) $('heroTimerDigits').textContent = digits
+      if ($('heroTimerSub')) $('heroTimerSub').textContent = 'Live second-by-second countdown'
+
+      if ($('stNext')) $('stNext').textContent = digits
+      if ($('stNextSub')) $('stNextSub').textContent = 'Scheduled for ' + dhakaTimeOnly(auto.nextRunAt) + ' Dhaka'
+
+      const topCountdownPill = $('topCountdownPill')
+      if (topCountdownPill) {
+        topCountdownPill.className = 'pill ok'
+        topCountdownPill.innerHTML = '<span class="dot live"></span>⏰ Next Round: <b id="topCountdownDigits">' + digits + '</b>'
+      }
+    } else {
+      if ($('heroTimerDigits')) $('heroTimerDigits').textContent = '00h 00m 00s'
+      if ($('heroTimerSub')) $('heroTimerSub').textContent = 'Round due! Triggering automated runner...'
+      if ($('stNext')) $('stNext').textContent = 'Triggering…'
+      if ($('stNextSub')) $('stNextSub').textContent = 'Scheduled time reached'
+    }
+
+    if ($('heroRunningDetails')) $('heroRunningDetails').style.display = 'none'
+
+  } else {
+    // ──────── AUTO-SCHEDULE OFF / PAUSED ────────
+    heroCard.className = 'card live-hero paused'
+    if ($('heroStatusPill')) $('heroStatusPill').className = 'live-pill paused'
+    if ($('heroStatusBadge')) $('heroStatusBadge').textContent = 'AUTO-SCHEDULE OFF • MANUAL MODE'
+    if ($('heroPhaseTag')) $('heroPhaseTag').textContent = 'Schedule Inactive'
+    if ($('heroTitle')) $('heroTitle').textContent = 'Automated schedule is disabled — run manually or turn schedule ON'
+
+    if ($('heroTimerLabel')) $('heroTimerLabel').textContent = 'SCHEDULE STATUS'
+    if ($('heroTimerDigits')) $('heroTimerDigits').textContent = 'PAUSED'
+    if ($('heroTimerSub')) $('heroTimerSub').textContent = 'Enable in Schedule tab to run automated rounds'
+
+    if ($('stNext')) $('stNext').textContent = 'Manual'
+    if ($('stNextSub')) $('stNextSub').textContent = 'Auto schedule is OFF'
+
+    if ($('heroRunningDetails')) $('heroRunningDetails').style.display = 'none'
+
+    const topCountdownPill = $('topCountdownPill')
+    if (topCountdownPill) {
+      topCountdownPill.className = 'pill'
+      topCountdownPill.innerHTML = '⏰ Manual Schedule'
+    }
+  }
+
+  // Update hero meta
+  if ($('heroNextDhaka')) $('heroNextDhaka').textContent = (auto.autoStart && auto.nextRunAt) ? (dhaka(auto.nextRunAt) + ' Dhaka') : 'Manual'
+  if ($('heroScheduleTimes')) {
+    const pTimes = Array.isArray(auto.postTimes) && auto.postTimes.length ? auto.postTimes : []
+    $('heroScheduleTimes').textContent = pTimes.length ? (pTimes.map(fmt12).join(', ') + ' (Dhaka)') : 'Not set'
+  }
+  if ($('heroArmedCount')) {
+    const all = (state.slots && state.slots.pinterest) || []
+    const armed = liveSlots().filter(s => auto.enabledAccounts?.['pinterest-' + s.slot] !== false).length
+    $('heroArmedCount').textContent = armed + '/' + (all.length || armed)
+  }
+}
+
+/* ── Activity Log ────────────────────────────── */
+function addLog(e) {
+  const area = $('logArea')
+  if (!area) return
+  const row = document.createElement('div')
+  row.className = 'log-e ' + (e.level || 'info')
+  const time = new Date(e.ts || Date.now()).toLocaleTimeString()
+  row.innerHTML = '<span class="log-t">' + time + '</span><span class="log-m">' + esc(e.msg) + '</span>'
+  area.appendChild(row)
+  while (area.childNodes.length > 300) area.removeChild(area.firstChild)
+  area.scrollTop = area.scrollHeight
+
+  if (e.msg) {
+    const itemMatch = e.msg.match(/Posting item \((\d+)\/(\d+)\) for \[(\w+) #(\d+)\]: (.*)/i)
+    if (itemMatch) {
+      liveActivity.itemProgress = itemMatch[1] + '/' + itemMatch[2]
+      liveActivity.currentSlot = Number(itemMatch[4])
+      liveActivity.currentFile = itemMatch[5]
+      const acc = (state.slots && state.slots.pinterest || []).find(s => s.slot === liveActivity.currentSlot)
+      liveActivity.accountName = acc?.username ? ('@' + acc.username) : ('Account #' + liveActivity.currentSlot)
+      liveActivity.phaseLabel = 'Posting ' + itemMatch[1] + ' of ' + itemMatch[2]
+      liveActivity.currentTitle = 'Posting Pin for #' + liveActivity.currentSlot + ' (' + liveActivity.accountName + ')'
+      liveActivity.footText = 'Account: #' + liveActivity.currentSlot + ' ' + liveActivity.accountName + ' • File: ' + liveActivity.currentFile
+      stepStartedAt = Date.now()
+      ensureStepTimer()
+    }
+
+    const roundItemDone = e.msg.match(/Round item \((\d+)\/(\d+)\) finished \[Account #(\d+)\]/i)
+    if (roundItemDone) {
+      liveActivity.itemProgress = roundItemDone[1] + '/' + roundItemDone[2]
+      liveActivity.phaseLabel = 'Finished ' + roundItemDone[1] + ' of ' + roundItemDone[2]
+      liveActivity.stepText = e.msg
+      if ($('nowTitle')) $('nowTitle').textContent = e.msg
+      if ($('nowExtra')) $('nowExtra').textContent = Number(roundItemDone[1]) < Number(roundItemDone[2]) ? 'Preparing next account in round...' : 'Finalizing round...'
+      return
+    }
+
+    const match = e.msg.match(/\bstep\s*(\d+)(?:\.\d+)?\s*[:\-]?\s*(.*)/i)
+    if (match) {
+      const stepNum = Math.min(STEPS.length, Math.max(1, Number(match[1])))
+      const stepDesc = (match[2] || '').trim() || STEPS[stepNum - 1] || ('Step ' + stepNum)
+      stepStartedAt = Date.now()
+      ensureStepTimer()
+      updateSteps(stepNum)
+      if ($('nowTitle')) $('nowTitle').textContent = stepDesc
+      if ($('nowExtra')) $('nowExtra').textContent = 'Step ' + stepNum + ' of ' + STEPS.length
+      liveActivity.stepText = 'Step ' + stepNum + ': ' + stepDesc
+    }
+
+    if (/Pre-Post Warm-Up: Naturally browsing/i.test(e.msg)) {
+      const durM = e.msg.match(/for\s+~?(\d+m(?:\s*\(\d+s\))?|\d+s)/i)
+      liveActivity.phaseLabel = 'Pre-Post Warm-Up' + (durM ? ' (' + durM[1] + ')' : '')
+      liveActivity.stepText = e.msg.replace(/^.*step\s*\d+(?:\.\d+)?\s*:\s*/i, '')
+    } else if (/\[Warm-Up\]|\[Warm-Up Engine\]|Organic warm-up active:/i.test(e.msg)) {
+      const cleanWarm = e.msg.replace(/^\[pinterest\]\s*/i, '')
+      liveActivity.stepText = cleanWarm
+      if ($('nowTitle')) $('nowTitle').textContent = cleanWarm
+    } else if (/Post-Publish Organic Cool-Down/i.test(e.msg)) {
+      const cdM = e.msg.match(/for\s+~?(\d+s|\d+m)/i)
+      liveActivity.phaseLabel = 'Cool-Down Warm-Up' + (cdM ? ' (' + cdM[1] + ')' : '')
+      liveActivity.stepText = e.msg.replace(/^.*step\s*\d+(?:\.\d+)?\s*:\s*/i, '')
+    } else if (/Anti-ban gap|Human gap/i.test(e.msg)) {
+      liveActivity.phaseLabel = /Anti-ban gap/i.test(e.msg) ? 'Anti-Ban Gap' : 'Human Gap Wait'
+      liveActivity.stepText = e.msg
+      if (!stepStartedAt) { stepStartedAt = Date.now(); ensureStepTimer() }
+      if ($('nowTitle')) $('nowTitle').textContent = e.msg
+      if ($('nowExtra')) $('nowExtra').textContent = 'Waiting safely between posts'
+    } else if (/✓ Pin confirmed by Pinterest server/i.test(e.msg)) {
+      liveActivity.stepText = '✓ Pin published & confirmed by Pinterest server!'
+    } else if (/Scheduled Round completed|Scheduled Round stopped/i.test(e.msg)) {
+      const wasStopped = /Scheduled Round stopped/i.test(e.msg)
+      liveActivity.phaseLabel = wasStopped ? 'Round Stopped' : 'Round Finished'
+      liveActivity.stepText = e.msg
+      liveActivity.itemProgress = null
+      stepStartedAt = 0
+      updateSteps(0)
+      if ($('nowTitle')) $('nowTitle').textContent = e.msg
+      if ($('nowExtra')) $('nowExtra').textContent = wasStopped ? 'Stopped' : 'Completed'
+    } else if (/■ Done —|✓ Warm-Up complete for Account|✓ Smart Pin-Save Warm-Up complete|✓ Parallel Warm-Up complete/i.test(e.msg)) {
+      stepStartedAt = 0
+      updateSteps(0)
+      if ($('nowTitle')) $('nowTitle').textContent = e.msg
+      if ($('nowExtra')) $('nowExtra').textContent = 'Completed'
+    }
+  }
+}
+
+function clearLog() { $('logArea').innerHTML = '' }
+function saveLog() {
+  const text = Array.from(document.querySelectorAll('.log-e')).map(e => e.textContent).join('\n')
+  const blob = new Blob([text], { type: 'text/plain' })
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(blob)
+  a.download = 'pinterest-automation-log-' + Date.now() + '.txt'
+  a.click()
+}
+
+function updateSteps(curStep) {
+  const grid = $('stepGrid')
+  grid.innerHTML = STEPS.map((s, idx) => {
+    const n = idx + 1
+    const cls = n === curStep ? 'step act' : (n < curStep ? 'step done' : 'step')
+    return '<div class="' + cls + '">' + n + '. ' + s + '</div>'
+  }).join('')
+}
+
+updateSteps(0)
+connect()
+startLiveTicker()
+</script>
+</body>
+</html>

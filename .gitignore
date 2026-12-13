@@ -1,0 +1,11 @@
+node_modules/
+private/
+logs/
+data/published.json
+data/metrics.csv
+data/digest/
+media/
+*.storage-state.json
+Videos/
+*.tmp
+data/.run.lock

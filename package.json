@@ -1,0 +1,25 @@
+{
+  "name": "pinterest-automation-pro",
+  "version": "5.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Professional Multi-Account Pinterest Automation & AI Pin Scheduler",
+  "scripts": {
+    "start": "node src/server.js",
+    "auth:pinterest": "node src/auth/capture-session.js --platform=pinterest",
+    "pin:create": "node src/platforms/pinterest/create-pin.js",
+    "boards:sync": "node src/platforms/pinterest/sync-boards.js",
+    "run:queue": "node src/runner/scheduler.js",
+    "run:queue:dry": "node src/runner/scheduler.js --dry-run",
+    "metrics": "node src/runner/metrics.js",
+    "doctor": "node src/doctor.js",
+    "check": "node src/check.js",
+    "codegen:pinterest": "playwright codegen --load-storage=private/auth/pinterest-1.storage-state.json pinterest.com"
+  },
+  "dependencies": {
+    "playwright": "^1.50.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
